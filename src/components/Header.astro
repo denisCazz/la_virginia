@@ -1,0 +1,186 @@
+---
+const pathname = Astro.url.pathname;
+
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/struttura', label: 'La struttura' },
+  { href: '/galleria', label: 'Galleria' },
+  { href: '/territorio', label: 'Il territorio' },
+];
+---
+
+<header class="site-header">
+  <div class="header-inner container">
+    <a href="/" class="brand" aria-label="Agriturismo la Virginia — Home">
+      <span class="brand-mark">La Virginia</span>
+      <span class="brand-sub">Agriturismo · Revello</span>
+    </a>
+
+    <button class="nav-toggle" type="button" aria-label="Apri menu" aria-expanded="false">
+      <span></span>
+      <span></span>
+    </button>
+
+    <nav class="site-nav" aria-label="Principale">
+      <ul>
+        {
+          links.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                class:list={[{ active: pathname === link.href || (link.href !== '/' && pathname.startsWith(link.href)) }]}
+              >
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a href="/#contatti" class="nav-cta">Contattaci</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 100;
+    height: var(--header-h);
+    transition: background 0.4s var(--ease-out), backdrop-filter 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out);
+  }
+
+  .site-header.is-scrolled {
+    background: rgba(7, 26, 20, 0.92);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  .header-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+    color: var(--cream);
+  }
+
+  .brand-mark {
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .brand-sub {
+    font-size: 0.65rem;
+    font-weight: 400;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-top: 0.15rem;
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .site-nav ul {
+    display: flex;
+    gap: 1.75rem;
+    list-style: none;
+  }
+
+  .site-nav a {
+    color: rgba(247, 243, 235, 0.82);
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    transition: color 0.25s ease;
+  }
+
+  .site-nav a:hover,
+  .site-nav a.active {
+    color: var(--cream);
+  }
+
+  .nav-cta {
+    padding: 0.55rem 1.1rem;
+    border: 1px solid rgba(247, 243, 235, 0.35);
+    font-size: 0.8rem !important;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .nav-cta:hover {
+    background: rgba(247, 243, 235, 0.1);
+  }
+
+  .nav-toggle {
+    display: none;
+    width: 2rem;
+    height: 1.5rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.45rem;
+  }
+
+  .nav-toggle span {
+    display: block;
+    height: 1.5px;
+    width: 100%;
+    background: var(--cream);
+    transition: transform 0.3s var(--ease-out);
+  }
+
+  @media (max-width: 860px) {
+    .nav-toggle {
+      display: flex;
+      z-index: 110;
+    }
+
+    .site-nav {
+      position: fixed;
+      inset: 0;
+      background: var(--forest-deep);
+      flex-direction: column;
+      justify-content: center;
+      gap: 2.5rem;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s var(--ease-out), visibility 0.35s;
+    }
+
+    .site-nav.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .site-nav ul {
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .site-nav a {
+      font-family: var(--font-display);
+      font-size: 2rem;
+    }
+
+    .nav-cta {
+      font-family: var(--font-body) !important;
+      font-size: 0.85rem !important;
+    }
+  }
+</style>

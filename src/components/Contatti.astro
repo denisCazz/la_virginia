@@ -1,0 +1,209 @@
+---
+---
+
+<section class="contatti section" id="contatti">
+  <div class="container">
+    <div class="contatti-intro reveal">
+      <p class="section-label">Contattaci</p>
+      <h2 class="section-title">Scrivici per un soggiorno o una cena</h2>
+      <p class="section-lead">Rispondiamo volentieri a richieste di informazioni, prenotazioni e tavoli.</p>
+    </div>
+
+    <div class="contatti-grid">
+      <form class="contact-form reveal" method="post" action="#" onsubmit="event.preventDefault(); this.classList.add('is-sent');">
+        <div class="form-row">
+          <label for="nome">Nome e cognome</label>
+          <input type="text" id="nome" name="nome" required autocomplete="name" />
+        </div>
+        <div class="form-row two">
+          <div>
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required autocomplete="email" />
+          </div>
+          <div>
+            <label for="telefono">Telefono</label>
+            <input type="tel" id="telefono" name="telefono" autocomplete="tel" />
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="oggetto">Oggetto</label>
+          <select id="oggetto" name="oggetto" required>
+            <option value="">— Scegliere —</option>
+            <option value="info">Informazioni</option>
+            <option value="soggiorno">Soggiorno</option>
+            <option value="cena">Pranzo / Cena</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="messaggio">Messaggio</label>
+          <textarea id="messaggio" name="messaggio" rows="5" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-solid">Invia richiesta</button>
+        <p class="form-note" hidden>Grazie — questa è una demo, il messaggio non viene inviato.</p>
+      </form>
+
+      <aside class="contatti-aside reveal reveal-delay-1">
+        <div class="aside-block">
+          <h3>La Virginia</h3>
+          <address>
+            via Valle Po, 70<br />
+            12036 Revello (CN)<br />
+            <a href="mailto:info@lavirginia.it">info@lavirginia.it</a><br />
+            Tel. <a href="tel:+390175259026">0175 259026</a><br />
+            Cell. <a href="tel:+393333636303">333 3636303</a>
+          </address>
+          <p class="piva">P.IVA 03585820040</p>
+        </div>
+        <div class="map-wrap">
+          <iframe
+            title="Mappa Agriturismo la Virginia"
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2838.8527921455816!2d7.363066615530057!3d44.64092557909985!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0xb5e68841efb94335!2sAgriturismo+la+Virginia!5e0!3m2!1sit!2sit!4v1539854937936"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen
+          ></iframe>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contatti {
+    background:
+      linear-gradient(180deg, var(--mist-soft) 0%, var(--mist) 100%);
+  }
+
+  .contatti-intro {
+    margin-bottom: clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+  .contatti-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: clamp(2rem, 5vw, 3.5rem);
+    align-items: start;
+  }
+
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .form-row.two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .form-row.two > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--forest-mid);
+  }
+
+  input,
+  select,
+  textarea {
+    border: none;
+    border-bottom: 1px solid rgba(20, 32, 27, 0.2);
+    background: transparent;
+    padding: 0.7rem 0;
+    color: var(--ink);
+    border-radius: 0;
+    outline: none;
+    transition: border-color 0.25s ease;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-bottom-color: var(--forest);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 7rem;
+  }
+
+  .contact-form :global(.btn) {
+    align-self: flex-start;
+    margin-top: 0.5rem;
+  }
+
+  .form-note {
+    font-size: 0.85rem;
+    color: var(--moss);
+  }
+
+  .contact-form.is-sent .form-note {
+    display: block;
+  }
+
+  .aside-block h3 {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 500;
+    margin-bottom: 0.85rem;
+    color: var(--forest-deep);
+  }
+
+  address {
+    font-style: normal;
+    font-weight: 300;
+    line-height: 1.8;
+    color: var(--ink);
+  }
+
+  address a {
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s ease;
+  }
+
+  address a:hover {
+    border-bottom-color: currentColor;
+  }
+
+  .piva {
+    margin-top: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--stone);
+  }
+
+  .map-wrap {
+    margin-top: 1.75rem;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+  }
+
+  .map-wrap iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    filter: grayscale(0.25) contrast(1.05);
+  }
+
+  @media (max-width: 860px) {
+    .contatti-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .form-row.two {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
