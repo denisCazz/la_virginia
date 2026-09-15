@@ -1,0 +1,269 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PageHero from '../components/PageHero.astro';
+import { imports } from '../data/wines';
+import { useI18n } from '../i18n';
+
+const { t, href } = useI18n(Astro.currentLocale);
+const page = t.vini;
+---
+
+<BaseLayout title={t.meta.viniTitle} description={t.meta.viniDesc}>
+  <Header />
+  <main>
+    <PageHero
+      image="/images/crota.jpg"
+      imageAlt={page.imageAlt}
+      brand={page.brand}
+      title={page.title}
+      lead={page.lead}
+      ctaHref={href('/#contatti')}
+      ctaLabel={page.cta}
+      ctaSecondaryHref={href('/cucina')}
+      ctaSecondaryLabel={page.cta2}
+    />
+
+    <section class="section intro">
+      <div class="container split">
+        <div class="reveal">
+          <p class="section-label">{page.introLabel}</p>
+          <h2 class="section-title">{page.introTitle}</h2>
+          <p class="body-text">{page.intro}</p>
+        </div>
+        <ul class="notes reveal reveal-delay-1">
+          {page.notes.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="section imports">
+      <div class="container">
+        <div class="imports-intro reveal">
+          <p class="section-label">{page.importsLabel}</p>
+          <h2 class="section-title">{page.importsTitle}</h2>
+          <p class="section-lead">{page.importsLead}</p>
+        </div>
+
+        <div class="import-list">
+          {
+            imports.map((item, i) => (
+              <article class={`import-card reveal reveal-delay-${(i % 3) + 1}`}>
+                <div class="import-image">
+                  <img src={item.image} alt={item.imageAlt} width="900" height="640" loading="lazy" />
+                </div>
+                <div class="import-copy">
+                  <p class="import-region">{item.region}</p>
+                  <h3>{item.title}</h3>
+                  <p class="import-text">{item.text}</p>
+                  <ul>
+                    {item.bottles.map((bottle) => (
+                      <li>
+                        <strong>{bottle.name}</strong>
+                        <span>{bottle.producer}</span>
+                        <em>{bottle.note}</em>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="section tasting">
+      <div class="container tasting-box reveal">
+        <p class="section-label">{page.tastingLabel}</p>
+        <h2 class="section-title">{page.tastingTitle}</h2>
+        <p class="section-lead">{page.tasting}</p>
+        <div class="cta-row">
+          <a class="btn btn-accent" href={href('/#contatti')}>{page.tastingCta}</a>
+          <a class="btn btn-solid" href={href('/stanze#prenota')}>{page.tastingCta2}</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .split {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: clamp(2rem, 5vw, 4rem);
+  }
+
+  .body-text {
+    font-size: 1.05rem;
+    font-weight: 300;
+    line-height: 1.75;
+    margin-top: 1.1rem;
+  }
+
+  .notes {
+    list-style: none;
+    display: grid;
+    gap: 0.85rem;
+    align-content: start;
+  }
+
+  .notes li {
+    padding-left: 1.2rem;
+    position: relative;
+    color: var(--forest-mid);
+  }
+
+  .notes li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.55rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--accent);
+  }
+
+  .imports {
+    background: var(--mist);
+  }
+
+  .imports-intro {
+    margin-bottom: 2.75rem;
+  }
+
+  .import-card {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: center;
+    margin-bottom: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .import-card:nth-child(even) {
+    direction: rtl;
+  }
+
+  .import-card:nth-child(even) > * {
+    direction: ltr;
+  }
+
+  .import-image {
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+  }
+
+  .import-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease-out);
+  }
+
+  .import-card:hover .import-image img {
+    transform: scale(1.04);
+  }
+
+  .import-region {
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.4rem;
+  }
+
+  .import-copy h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3vw, 2.3rem);
+    font-weight: 500;
+    color: var(--forest-deep);
+    margin-bottom: 0.7rem;
+  }
+
+  .import-text {
+    font-weight: 300;
+    color: var(--stone);
+    margin-bottom: 1.25rem;
+  }
+
+  .import-copy ul {
+    list-style: none;
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .import-copy li {
+    display: grid;
+    gap: 0.15rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid rgba(20, 32, 27, 0.1);
+  }
+
+  .import-copy strong {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--forest-deep);
+  }
+
+  .import-copy span {
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--moss);
+  }
+
+  .import-copy em {
+    font-style: normal;
+    font-weight: 300;
+    color: var(--stone);
+    font-size: 0.92rem;
+  }
+
+  .tasting {
+    background: var(--forest-deep);
+    color: var(--cream);
+  }
+
+  .tasting :global(.section-label) {
+    color: rgba(232, 239, 233, 0.55);
+  }
+
+  .tasting :global(.section-title),
+  .tasting :global(.section-lead) {
+    color: var(--cream);
+  }
+
+  .tasting :global(.section-lead) {
+    opacity: 0.78;
+    margin-bottom: 1.75rem;
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .tasting :global(.btn-solid) {
+    background: transparent;
+    color: var(--cream);
+    border: 1px solid rgba(247, 243, 235, 0.4);
+  }
+
+  @media (max-width: 800px) {
+    .split,
+    .import-card,
+    .import-card:nth-child(even) {
+      grid-template-columns: 1fr;
+      direction: ltr;
+    }
+
+    .cta-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+</style>

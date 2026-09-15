@@ -1,14 +1,17 @@
 ---
+import { useI18n } from '../i18n';
+
+const { t, href } = useI18n(Astro.currentLocale);
 ---
 
-<aside class="sticky-cta" aria-label="Prenota">
+<aside class="sticky-cta" aria-label={t.sticky.label}>
   <div class="sticky-inner">
     <p class="sticky-copy">
-      <span class="sticky-kicker">Camere e tavoli</span>
-      <span class="sticky-place">Revello · Valle Po</span>
+      <span class="sticky-kicker">{t.sticky.kicker}</span>
+      <span class="sticky-place">{t.sticky.place}</span>
     </p>
     <div class="sticky-actions">
-      <a class="btn btn-accent sticky-book" href="/stanze#prenota">Prenota ora</a>
+      <a class="btn btn-accent sticky-book" href={href('/stanze#prenota')}>{t.sticky.book}</a>
       <a class="sticky-phone" href="tel:+390175259026">0175 259026</a>
     </div>
   </div>

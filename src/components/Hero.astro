@@ -1,4 +1,6 @@
 ---
+import { useI18n } from '../i18n';
+
 interface Props {
   image?: string;
   imageAlt?: string;
@@ -6,11 +8,13 @@ interface Props {
   lead?: string;
 }
 
+const { t, href } = useI18n(Astro.currentLocale);
+
 const {
   image = '/images/hero.jpg',
-  imageAlt = 'Agriturismo la Virginia alle pendici del Monviso',
-  headline = 'Un angolo di mondo che affascina e seduce',
-  lead = 'Ospitalità tipica a Revello, nella Valle del Po, sotto lo sguardo del Re di Pietra.',
+  imageAlt = t.hero.imageAlt,
+  headline = t.hero.headline,
+  lead = t.hero.lead,
 } = Astro.props;
 ---
 
@@ -21,12 +25,12 @@ const {
   <div class="hero-scrim"></div>
 
   <div class="hero-content container">
-    <p class="hero-brand">Agriturismo la Virginia</p>
+    <p class="hero-brand">{t.hero.brand}</p>
     <h1 class="hero-title">{headline}</h1>
     <p class="hero-lead">{lead}</p>
     <div class="hero-actions">
-      <a href="/stanze#prenota" class="btn btn-accent">Prenota un soggiorno</a>
-      <a href="/cucina" class="btn btn-ghost">Scopri la cucina</a>
+      <a href={href('/stanze#prenota')} class="btn btn-accent">{t.hero.cta}</a>
+      <a href={href('/cucina')} class="btn btn-ghost">{t.hero.cta2}</a>
     </div>
   </div>
 </section>

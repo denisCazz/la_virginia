@@ -1,43 +1,75 @@
 ---
+import { locales, languageLabels, useI18n, switchLocalePath } from '../i18n';
+
+const { lang, t, href } = useI18n(Astro.currentLocale);
 const pathname = Astro.url.pathname;
 
 const links = [
-  { href: '/', label: 'Home' },
-  { href: '/stanze', label: 'Camere' },
-  { href: '/cucina', label: 'Cucina' },
-  { href: '/vini', label: 'Vini' },
-  { href: '/territorio', label: 'Territorio' },
+  { href: href('/'), label: t.nav.home, match: 'home' },
+  { href: href('/struttura'), label: t.nav.struttura, match: '/struttura' },
+  { href: href('/stanze'), label: t.nav.camere, match: '/stanze' },
+  { href: href('/cucina'), label: t.nav.cucina, match: '/cucina' },
+  { href: href('/territorio'), label: t.nav.territorio, match: '/territorio' },
 ];
+
+const isHome = normalize(pathname) === normalize(href('/'));
+
+function normalize(path: string) {
+  if (path.length > 1 && path.endsWith('/')) return path.slice(0, -1);
+  return path;
+}
+
+function isActive(match: string) {
+  if (match === 'home') return isHome;
+  const current = normalize(pathname);
+  const target = normalize(href(match));
+  return current === target || current.startsWith(`${target}/`);
+}
 ---
 
 <header class="site-header">
   <div class="header-inner container">
-    <a href="/" class="brand" aria-label="Agriturismo la Virginia — Home">
+    <a href={href('/')} class="brand" aria-label={`${t.hero.brand} — ${t.nav.home}`}>
       <span class="brand-mark">La Virginia</span>
       <span class="brand-sub">Agriturismo · Revello</span>
     </a>
 
-    <button class="nav-toggle" type="button" aria-label="Apri menu" aria-expanded="false">
+    <button class="nav-toggle" type="button" aria-label={t.nav.menu} aria-expanded="false">
       <span></span>
       <span></span>
     </button>
 
-    <nav class="site-nav" aria-label="Principale">
+    <nav class="site-nav" aria-label={t.nav.primary}>
       <ul>
         {
           links.map((link) => (
             <li>
-              <a
-                href={link.href}
-                class:list={[{ active: pathname === link.href || (link.href !== '/' && pathname.startsWith(link.href)) }]}
-              >
+              <a href={link.href} class:list={[{ active: isActive(link.match) }]}>
                 {link.label}
               </a>
             </li>
           ))
         }
       </ul>
-      <a href="/stanze#prenota" class="nav-cta">Prenota</a>
+      <a href={href('/stanze#prenota')} class="nav-cta">{t.nav.book}</a>
+      <ul class="lang-switch" aria-label="Language">
+        {
+          locales.map((locale) => (
+            <li>
+              <a
+                href={switchLocalePath(pathname, lang, locale)}
+                class:list={[{ active: locale === lang }]}
+                hreflang={locale}
+                lang={locale}
+                aria-label={languageLabels[locale]}
+                aria-current={locale === lang ? 'true' : undefined}
+              >
+                {locale}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </nav>
   </div>
 </header>
@@ -91,12 +123,12 @@ const links = [
   .site-nav {
     display: flex;
     align-items: center;
-    gap: 2rem;
+    gap: 1.5rem;
   }
 
   .site-nav ul {
     display: flex;
-    gap: 1.75rem;
+    gap: 1.5rem;
     list-style: none;
   }
 
@@ -127,6 +159,28 @@ const links = [
     background: #d46a32;
   }
 
+  .lang-switch {
+    display: flex;
+    gap: 0.35rem;
+    margin-left: 0.25rem;
+    padding-left: 0.85rem;
+    border-left: 1px solid rgba(247, 243, 235, 0.18);
+  }
+
+  .lang-switch a {
+    font-size: 0.72rem !important;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.35rem;
+    opacity: 0.65;
+  }
+
+  .lang-switch a.active {
+    opacity: 1;
+    color: var(--cream);
+  }
+
   .nav-toggle {
     display: none;
     width: 2rem;
@@ -147,7 +201,7 @@ const links = [
     transition: transform 0.3s var(--ease-out);
   }
 
-  @media (max-width: 860px) {
+  @media (max-width: 960px) {
     .nav-toggle {
       display: flex;
       z-index: 110;
@@ -184,6 +238,18 @@ const links = [
     .nav-cta {
       font-family: var(--font-body) !important;
       font-size: 0.85rem !important;
+    }
+
+    .lang-switch {
+      border-left: none;
+      padding-left: 0;
+      flex-direction: row;
+      gap: 1rem;
+    }
+
+    .lang-switch a {
+      font-family: var(--font-body) !important;
+      font-size: 0.9rem !important;
     }
   }
 </style>

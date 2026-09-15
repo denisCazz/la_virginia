@@ -1,18 +1,22 @@
 ---
+import { useI18n } from '../i18n';
+
+const { t, href } = useI18n(Astro.currentLocale);
 ---
 
 <footer class="site-footer">
   <div class="footer-inner container">
     <div class="footer-brand">
       <p class="footer-name">Agriturismo la Virginia</p>
-      <p class="footer-tag">Revello · Valle Po · Monviso</p>
+      <p class="footer-tag">{t.footer.tag}</p>
     </div>
-    <nav class="footer-nav" aria-label="Footer">
-      <a href="/stanze">Camere</a>
-      <a href="/cucina">Cucina</a>
-      <a href="/vini">Vini</a>
-      <a href="/territorio">Territorio</a>
-      <a href="/stanze#prenota">Prenota</a>
+    <nav class="footer-nav" aria-label={t.footer.navLabel}>
+      <a href={href('/struttura')}>{t.nav.struttura}</a>
+      <a href={href('/galleria')}>{t.nav.galleria}</a>
+      <a href={href('/stanze')}>{t.nav.camere}</a>
+      <a href={href('/cucina')}>{t.nav.cucina}</a>
+      <a href={href('/territorio')}>{t.nav.territorio}</a>
+      <a href={href('/stanze#prenota')}>{t.nav.book}</a>
     </nav>
     <div class="footer-social">
       <a href="https://www.facebook.com/agriturismolavirginia" target="_blank" rel="noopener noreferrer">Facebook</a>
@@ -20,8 +24,12 @@
     </div>
   </div>
   <div class="footer-bottom container">
-    <p>Demo moderna · contenuti da lavirginia.it</p>
-    <p>P.IVA 03585820040</p>
+    <p>
+      {t.footer.credit}
+      {' '}
+      <a href={t.footer.creditUrl} target="_blank" rel="noopener noreferrer">{t.footer.creditName}</a>
+    </p>
+    <p>{t.footer.vat}</p>
   </div>
 </footer>
 
@@ -65,13 +73,15 @@
   }
 
   .footer-nav a,
-  .footer-social a {
+  .footer-social a,
+  .footer-bottom a {
     font-size: 0.875rem;
     transition: color 0.2s ease;
   }
 
   .footer-nav a:hover,
-  .footer-social a:hover {
+  .footer-social a:hover,
+  .footer-bottom a:hover {
     color: var(--cream);
   }
 
@@ -83,5 +93,10 @@
     padding-top: 1.5rem;
     font-size: 0.75rem;
     opacity: 0.55;
+  }
+
+  .footer-bottom a {
+    font-size: inherit;
+    border-bottom: 1px solid rgba(247, 243, 235, 0.35);
   }
 </style>

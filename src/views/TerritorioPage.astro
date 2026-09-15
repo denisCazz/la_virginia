@@ -1,0 +1,115 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PageHero from '../components/PageHero.astro';
+import { useI18n } from '../i18n';
+
+const { t, href } = useI18n(Astro.currentLocale);
+const page = t.territorio;
+---
+
+<BaseLayout title={t.meta.territorioTitle} description={t.meta.territorioDesc}>
+  <Header />
+  <main>
+    <PageHero
+      image="/images/monviso.jpg"
+      imageAlt={page.imageAlt}
+      brand={page.brand}
+      title={page.title}
+      lead={page.lead}
+    />
+
+    <section class="section page-body">
+      <div class="container">
+        <div class="intro reveal">
+          <p class="section-label">{page.introLabel}</p>
+          <h2 class="section-title">{page.introTitle}</h2>
+          <p class="section-lead">{page.intro}</p>
+        </div>
+
+        <div class="itin-list">
+          {
+            page.itineraries.map((item, i) => (
+              <article class={`itin-item reveal reveal-delay-${(i % 3) + 1}`}>
+                <div class="itin-image">
+                  <img src={item.image} alt={item.title} width="800" height="520" loading="lazy" />
+                </div>
+                <h3>{item.title}</h3>
+                <p class="place">{item.place}</p>
+                <p>{item.text}</p>
+              </article>
+            ))
+          }
+        </div>
+
+        <div class="cta reveal">
+          <a href={href('/stanze#prenota')} class="btn btn-accent">{page.cta}</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .intro {
+    margin-bottom: 3rem;
+    max-width: 48rem;
+  }
+
+  .itin-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: clamp(1.5rem, 4vw, 2.25rem);
+  }
+
+  .itin-image {
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    margin-bottom: 1rem;
+  }
+
+  .itin-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease-out);
+  }
+
+  .itin-item:hover .itin-image img {
+    transform: scale(1.04);
+  }
+
+  .itin-item h3 {
+    font-family: var(--font-display);
+    font-size: 1.65rem;
+    font-weight: 500;
+    color: var(--forest-deep);
+    margin-bottom: 0.35rem;
+  }
+
+  .place {
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--moss);
+    margin-bottom: 0.75rem;
+  }
+
+  .itin-item p:last-child {
+    font-weight: 300;
+    color: var(--stone);
+    line-height: 1.65;
+  }
+
+  .cta {
+    margin-top: 3rem;
+  }
+
+  @media (max-width: 800px) {
+    .itin-list {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,5 +1,7 @@
 ---
+import { getRelativeLocaleUrl } from 'astro:i18n';
 import StickyCta from '../components/StickyCta.astro';
+import { locales, useI18n, localePath } from '../i18n';
 import '../styles/global.css';
 
 interface Props {
@@ -7,22 +9,35 @@ interface Props {
   description?: string;
 }
 
+const { lang, t } = useI18n(Astro.currentLocale);
+const restPath = Astro.url.pathname.replace(new RegExp(`^/${lang}(?=/|$)`), '') || '/';
+
 const {
-  title = 'Agriturismo la Virginia | Tipico Monviso',
-  description = "L'Agriturismo la Virginia è situato a Revello, alle pendici del Monviso. Scopri ospitalità, cucina tipica e il territorio del Marchesato.",
+  title = t.meta.homeTitle,
+  description = t.meta.homeDesc,
 } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="it">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="keywords" content="Agriturismo Saluzzo, Agriturismo Revello, Hotel Cuneo, Ristorante Saluzzo, Monviso" />
+    <meta name="keywords" content={t.meta.keywords} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    {
+      locales.map((locale) => (
+        <link
+          rel="alternate"
+          hreflang={locale}
+          href={new URL(localePath(locale, restPath), Astro.url).href}
+        />
+      ))
+    }
+    <link rel="alternate" hreflang="x-default" href={new URL(getRelativeLocaleUrl('it', restPath === '/' ? '' : restPath.replace(/^\//, '')), Astro.url).href} />
     <title>{title}</title>
   </head>
   <body>

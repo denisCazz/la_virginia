@@ -1,7 +1,8 @@
 import type { APIRoute } from 'astro';
 import { createElement } from 'react';
 import { Resend } from 'resend';
-import { rooms, roomIds, type RoomId } from '../../data/rooms';
+import { roomMeta, roomIds, type RoomId } from '../../data/rooms';
+import { copy } from '../../i18n/copy';
 import BookingStaffEmail from '../../emails/BookingStaffEmail';
 import BookingGuestEmail from '../../emails/BookingGuestEmail';
 
@@ -95,7 +96,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 
   const checkIn = parseDate(checkInRaw);
   const checkOut = parseDate(checkOutRaw);
-  const room = rooms.find((item) => item.id === roomId);
+  const room = roomMeta.find((item) => item.id === roomId);
+  const roomName = room ? copy.it.stanze.rooms[room.id].name : '';
 
   if (guestName.length < 2) return json({ error: 'Indica nome e cognome.' }, 400);
   if (!EMAIL_RE.test(email)) return json({ error: 'Indica un’email valida.' }, 400);
@@ -140,7 +142,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     guestName,
     email,
     phone,
-    room: room.name,
+    room: roomName,
     checkIn: formatDate(checkIn),
     checkOut: formatDate(checkOut),
     nights,
@@ -153,7 +155,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       from,
       to: [to],
       replyTo: email,
-      subject: `Prenotazione: ${room.name} · ${guestName}`,
+      subject: `Prenotazione: ${roomName} · ${guestName}`,
       react: createElement(BookingStaffEmail, staffProps),
     },
     { idempotencyKey: `booking/${requestId}` }
@@ -171,7 +173,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       subject: 'Abbiamo ricevuto la tua richiesta · La Virginia',
       react: createElement(BookingGuestEmail, {
         guestName,
-        room: room.name,
+        room: roomName,
         checkIn: formatDate(checkIn),
         checkOut: formatDate(checkOut),
         guests,

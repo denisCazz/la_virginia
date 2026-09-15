@@ -8,4 +8,11 @@ export default defineConfig({
     mode: 'standalone',
   }),
   session: false,
+  i18n: {
+    defaultLocale: 'it',
+    locales: ['it', 'en', 'fr'],
+    routing: {
+      prefixDefaultLocale: false,
+    },
+  },
 });

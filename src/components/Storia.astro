@@ -1,4 +1,7 @@
 ---
+import { useI18n } from '../i18n';
+
+const { t, href } = useI18n(Astro.currentLocale);
 ---
 
 <section class="storia section" id="storia">
@@ -6,24 +9,19 @@
     <div class="storia-media reveal">
       <img
         src="/images/storia.jpg"
-        alt="Sala da pranzo della locanda, volte in mattoni e tavoli imbanditi"
+        alt={t.storia.imageAlt}
         width="800"
         height="600"
         loading="lazy"
       />
     </div>
     <div class="storia-copy reveal reveal-delay-1">
-      <p class="section-label">La storia</p>
-      <h2 class="section-title">Le antiche origini della locanda</h2>
-      <p class="storia-text">
-        Solitario e maestoso, il Re di Pietra — il Monviso (3841 m) — ha rubato infiniti sguardi
-        e affascinato viaggiatori di ogni tempo. Ci troviamo nelle Terre del Marchesato, ultima
-        appendice occitana, esattamente nella Valle del Po, dove nasce l'omonimo fiume: terra
-        disseminata di monasteri e abbazie, da Staffarda a Revello e Rifreddo.
-      </p>
+      <p class="section-label">{t.storia.label}</p>
+      <h2 class="section-title">{t.storia.title}</h2>
+      <p class="storia-text">{t.storia.text}</p>
       <div class="storia-actions">
-        <a href="/territorio" class="btn btn-solid">Il territorio e gli itinerari</a>
-        <a href="/stanze#prenota" class="btn btn-accent">Prenota un soggiorno</a>
+        <a href={href('/territorio')} class="btn btn-solid">{t.storia.cta}</a>
+        <a href={href('/stanze#prenota')} class="btn btn-accent">{t.storia.cta2}</a>
       </div>
     </div>
   </div>

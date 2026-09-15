@@ -1,50 +1,55 @@
 ---
+import { useI18n } from '../i18n';
+
+const { t, href } = useI18n(Astro.currentLocale);
 ---
 
 <section class="contatti section" id="contatti">
   <div class="container">
     <div class="contatti-intro reveal">
-      <p class="section-label">Contattaci</p>
-      <h2 class="section-title">Scrivici per un soggiorno o una cena</h2>
-      <p class="section-lead">Per un tavolo o una degustazione, scrivici qui. Per le camere usa la <a href="/stanze#prenota">prenotazione soggiorno</a>.</p>
+      <p class="section-label">{t.contact.label}</p>
+      <h2 class="section-title">{t.contact.title}</h2>
+      <p class="section-lead">
+        {t.contact.leadBefore}<a href={href('/stanze#prenota')}>{t.contact.leadLink}</a>{t.contact.leadAfter}
+      </p>
     </div>
 
     <div class="contatti-grid">
       <form class="contact-form reveal" method="post" action="#" onsubmit="event.preventDefault(); this.classList.add('is-sent');">
         <div class="form-row">
-          <label for="nome">Nome e cognome</label>
+          <label for="nome">{t.contact.name}</label>
           <input type="text" id="nome" name="nome" required autocomplete="name" />
         </div>
         <div class="form-row two">
           <div>
-            <label for="email">Email</label>
+            <label for="email">{t.contact.email}</label>
             <input type="email" id="email" name="email" required autocomplete="email" />
           </div>
           <div>
-            <label for="telefono">Telefono</label>
+            <label for="telefono">{t.contact.phone}</label>
             <input type="tel" id="telefono" name="telefono" autocomplete="tel" />
           </div>
         </div>
         <div class="form-row">
-          <label for="oggetto">Oggetto</label>
+          <label for="oggetto">{t.contact.subject}</label>
           <select id="oggetto" name="oggetto" required>
-            <option value="">— Scegliere —</option>
-            <option value="info">Informazioni</option>
-            <option value="soggiorno">Soggiorno</option>
-            <option value="cena">Pranzo / Cena</option>
+            <option value="">{t.contact.choose}</option>
+            <option value="info">{t.contact.info}</option>
+            <option value="soggiorno">{t.contact.stay}</option>
+            <option value="cena">{t.contact.meal}</option>
           </select>
         </div>
         <div class="form-row">
-          <label for="messaggio">Messaggio</label>
+          <label for="messaggio">{t.contact.message}</label>
           <textarea id="messaggio" name="messaggio" rows="5" required></textarea>
         </div>
-        <button type="submit" class="btn btn-solid">Invia richiesta</button>
-        <p class="form-note" hidden>Grazie — questa è una demo, il messaggio non viene inviato.</p>
+        <button type="submit" class="btn btn-solid">{t.contact.submit}</button>
+        <p class="form-note" hidden>{t.contact.thanks}</p>
       </form>
 
       <aside class="contatti-aside reveal reveal-delay-1">
         <div class="aside-block">
-          <h3>La Virginia</h3>
+          <h3>{t.contact.asideTitle}</h3>
           <address>
             via Valle Po, 70<br />
             12036 Revello (CN)<br />
@@ -52,11 +57,11 @@
             Tel. <a href="tel:+390175259026">0175 259026</a><br />
             Cell. <a href="tel:+393333636303">333 3636303</a>
           </address>
-          <p class="piva">P.IVA 03585820040</p>
+          <p class="piva">{t.footer.vat}</p>
         </div>
         <div class="map-wrap">
           <iframe
-            title="Mappa Agriturismo la Virginia"
+            title={t.contact.mapTitle}
             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2838.8527921455816!2d7.363066615530057!3d44.64092557909985!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0xb5e68841efb94335!2sAgriturismo+la+Virginia!5e0!3m2!1sit!2sit!4v1539854937936"
             loading="lazy"
             referrerpolicy="no-referrer-when-downgrade"

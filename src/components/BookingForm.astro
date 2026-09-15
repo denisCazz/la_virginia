@@ -1,96 +1,105 @@
 ---
-import { rooms } from '../data/rooms';
+import { roomMeta } from '../data/rooms';
+import { useI18n } from '../i18n';
+
+const { t } = useI18n(Astro.currentLocale);
+const rooms = roomMeta.map((room) => ({
+  id: room.id,
+  name: t.stanze.rooms[room.id].name,
+}));
+const messages = {
+  sending: t.booking.sending,
+  submit: t.booking.submit,
+  success: t.booking.success,
+  error: t.booking.error,
+  errorFallback: t.booking.errorFallback,
+};
 ---
 
 <section class="booking section" id="prenota">
   <div class="container booking-layout">
     <div class="booking-copy reveal">
-      <p class="section-label">Prenota</p>
-      <h2 class="section-title">Richiedi la tua camera</h2>
-      <p class="section-lead">
-        Compila la richiesta: arriva in locanda via email. Ti confermiamo disponibilità e tariffe
-        al più presto. Per le sere, è gradita anche la prenotazione a tavola.
-      </p>
+      <p class="section-label">{t.booking.label}</p>
+      <h2 class="section-title">{t.booking.title}</h2>
+      <p class="section-lead">{t.booking.lead}</p>
       <ul class="booking-points">
-        <li>Risposta su email e telefono</li>
-        <li>Check-in dalle 14:00 · check-out entro le 11:00</li>
-        <li>Sei camere doppie e una tripla</li>
+        {t.booking.points.map((item) => <li>{item}</li>)}
       </ul>
-      <a class="booking-call" href="tel:+390175259026">Oppure chiama 0175 259026</a>
+      <a class="booking-call" href="tel:+390175259026">{t.booking.call}</a>
     </div>
 
     <form class="booking-form reveal reveal-delay-1" id="booking-form" novalidate>
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
       <div class="form-row">
-        <label for="room">Camera</label>
+        <label for="room">{t.booking.room}</label>
         <select id="room" name="room" required>
-          <option value="">— Scegli la camera —</option>
+          <option value="">{t.booking.chooseRoom}</option>
           {rooms.map((room) => <option value={room.id}>{room.name}</option>)}
         </select>
       </div>
 
       <div class="form-row two">
         <div>
-          <label for="checkIn">Arrivo</label>
+          <label for="checkIn">{t.booking.checkIn}</label>
           <input id="checkIn" name="checkIn" type="date" required />
         </div>
         <div>
-          <label for="checkOut">Partenza</label>
+          <label for="checkOut">{t.booking.checkOut}</label>
           <input id="checkOut" name="checkOut" type="date" required />
         </div>
       </div>
 
       <div class="form-row">
-        <label for="guests">Ospiti</label>
+        <label for="guests">{t.booking.guests}</label>
         <select id="guests" name="guests" required>
           {[1, 2, 3, 4, 5, 6].map((n) => (
             <option value={String(n)} selected={n === 2}>
-              {n} {n === 1 ? 'ospite' : 'ospiti'}
+              {n} {n === 1 ? t.booking.guestOne : t.booking.guestMany}
             </option>
           ))}
         </select>
       </div>
 
       <div class="form-row">
-        <label for="guestName">Nome e cognome</label>
+        <label for="guestName">{t.booking.name}</label>
         <input id="guestName" name="guestName" type="text" required autocomplete="name" maxlength="80" />
       </div>
 
       <div class="form-row two">
         <div>
-          <label for="email">Email</label>
+          <label for="email">{t.booking.email}</label>
           <input id="email" name="email" type="email" required autocomplete="email" />
         </div>
         <div>
-          <label for="phone">Telefono</label>
+          <label for="phone">{t.booking.phone}</label>
           <input id="phone" name="phone" type="tel" autocomplete="tel" />
         </div>
       </div>
 
       <div class="form-row">
-        <label for="message">Note (facoltative)</label>
-        <textarea id="message" name="message" rows="4" maxlength="2000" placeholder="Allergie, orario di arrivo, culla, mezza pensione…"></textarea>
+        <label for="message">{t.booking.notes}</label>
+        <textarea id="message" name="message" rows="4" maxlength="2000" placeholder={t.booking.notesPh}></textarea>
       </div>
 
-      <button class="btn btn-accent" type="submit" id="booking-submit">Invia richiesta</button>
+      <button class="btn btn-accent" type="submit" id="booking-submit">{t.booking.submit}</button>
       <p class="form-status" id="booking-status" role="status" aria-live="polite"></p>
     </form>
   </div>
 </section>
 
-<script>
-  const form = document.getElementById('booking-form') as HTMLFormElement | null;
+<script define:vars={{ messages }}>
+  const form = document.getElementById('booking-form');
   const statusEl = document.getElementById('booking-status');
-  const submitBtn = document.getElementById('booking-submit') as HTMLButtonElement | null;
-  const checkIn = document.getElementById('checkIn') as HTMLInputElement | null;
-  const checkOut = document.getElementById('checkOut') as HTMLInputElement | null;
+  const submitBtn = document.getElementById('booking-submit');
+  const checkIn = document.getElementById('checkIn');
+  const checkOut = document.getElementById('checkOut');
 
   const today = new Date().toISOString().slice(0, 10);
   if (checkIn) checkIn.min = today;
   if (checkOut) checkOut.min = today;
 
-  const roomSelect = document.getElementById('room') as HTMLSelectElement | null;
+  const roomSelect = document.getElementById('room');
   const camera = new URLSearchParams(window.location.search).get('camera');
   if (camera && roomSelect) {
     roomSelect.value = camera;
@@ -115,7 +124,7 @@ import { rooms } from '../data/rooms';
     statusEl.textContent = '';
     statusEl.className = 'form-status';
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Invio in corso…';
+    submitBtn.textContent = messages.sending;
 
     const data = Object.fromEntries(new FormData(form).entries());
 
@@ -128,21 +137,21 @@ import { rooms } from '../data/rooms';
       const payload = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(payload.error || 'Non è stato possibile inviare la richiesta.');
+        throw new Error(payload.error || messages.error);
       }
 
-      statusEl.textContent = 'Richiesta inviata. Ti rispondiamo al più presto via email.';
+      statusEl.textContent = messages.success;
       statusEl.classList.add('is-ok');
       form.reset();
       if (checkIn) checkIn.min = today;
       if (checkOut) checkOut.min = today;
     } catch (error) {
       statusEl.textContent =
-        error instanceof Error ? error.message : 'Qualcosa è andato storto. Prova a chiamarci.';
+        error instanceof Error ? error.message : messages.errorFallback;
       statusEl.classList.add('is-error');
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Invia richiesta';
+      submitBtn.textContent = messages.submit;
     }
   });
 </script>

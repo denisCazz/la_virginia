@@ -1,68 +1,23 @@
 ---
-const featured = [
-  {
-    title: 'Le camere',
-    href: '/stanze',
-    image: '/images/galleria-3.jpg',
-    text: 'Suite romantiche, Camera di Leonardo, dei Briganti e le stanze del cascinale.',
-    cta: 'Scopri e prenota',
-  },
-  {
-    title: 'La cucina',
-    href: '/cucina',
-    image: '/images/galleria-2.jpg',
-    text: 'Pasta di casa, forno a legna e i piatti tipici della Valle Po.',
-    cta: 'Vedi i piatti',
-  },
-];
+import { useI18n } from '../i18n';
 
-const secondary = [
-  {
-    title: 'I vini d’importazione',
-    href: '/vini',
-    image: '/images/vini.jpg',
-    text: 'La crota: trecento etichette, con una selezione che arriva da oltre le Alpi.',
-    cta: 'Entra in cantina',
-  },
-  {
-    title: 'Il territorio',
-    href: '/territorio',
-    image: '/images/monviso.jpg',
-    text: 'Monviso, castelli e itinerari nelle Terre del Marchesato.',
-    cta: 'Esplora',
-  },
-];
+const { t, href } = useI18n(Astro.currentLocale);
 ---
 
 <section class="explore section" id="scopri">
   <div class="container">
     <div class="explore-intro reveal">
-      <p class="section-label">Scopri</p>
-      <h2 class="section-title">Quattro modi di vivere la Virginia</h2>
-      <p class="section-lead">Camere e cucina al centro. Poi la crota, e i sentieri sotto il Monviso.</p>
+      <p class="section-label">{t.explore.label}</p>
+      <h2 class="section-title">{t.explore.title}</h2>
+      <p class="section-lead">{t.explore.lead}</p>
     </div>
 
     <div class="explore-featured">
       {
-        featured.map((item, i) => (
-          <a href={item.href} class={`explore-item is-featured reveal reveal-delay-${i + 1}`}>
+        t.explore.items.map((item, i) => (
+          <a href={href(item.href)} class={`explore-item is-featured reveal reveal-delay-${i + 1}`}>
             <div class="explore-image">
               <img src={item.image} alt="" width="900" height="620" loading="lazy" />
-            </div>
-            <h3>{item.title}</h3>
-            <p>{item.text}</p>
-            <span class="explore-link">{item.cta}</span>
-          </a>
-        ))
-      }
-    </div>
-
-    <div class="explore-secondary">
-      {
-        secondary.map((item, i) => (
-          <a href={item.href} class={`explore-item reveal reveal-delay-${i + 1}`}>
-            <div class="explore-image">
-              <img src={item.image} alt="" width="700" height="460" loading="lazy" />
             </div>
             <h3>{item.title}</h3>
             <p>{item.text}</p>
@@ -85,15 +40,10 @@ const secondary = [
     margin-bottom: clamp(2.5rem, 6vw, 4rem);
   }
 
-  .explore-featured,
-  .explore-secondary {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(1.5rem, 4vw, 2.5rem);
-  }
-
   .explore-featured {
-    margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: clamp(1.5rem, 4vw, 2.5rem);
   }
 
   .explore-item {
@@ -103,12 +53,8 @@ const secondary = [
 
   .explore-image {
     overflow: hidden;
-    aspect-ratio: 16 / 11;
-    margin-bottom: 1.25rem;
-  }
-
-  .is-featured .explore-image {
     aspect-ratio: 4 / 3;
+    margin-bottom: 1.25rem;
   }
 
   .explore-image img {
@@ -124,14 +70,10 @@ const secondary = [
 
   .explore-item h3 {
     font-family: var(--font-display);
-    font-size: 1.65rem;
+    font-size: clamp(1.65rem, 2.4vw, 2.1rem);
     font-weight: 500;
     color: var(--forest-deep);
     margin-bottom: 0.4rem;
-  }
-
-  .is-featured h3 {
-    font-size: clamp(2rem, 3.5vw, 2.6rem);
   }
 
   .explore-item p {
@@ -152,8 +94,7 @@ const secondary = [
   }
 
   @media (max-width: 800px) {
-    .explore-featured,
-    .explore-secondary {
+    .explore-featured {
       grid-template-columns: 1fr;
     }
   }

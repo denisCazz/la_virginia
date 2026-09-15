@@ -1,0 +1,181 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PageHero from '../components/PageHero.astro';
+import { useI18n } from '../i18n';
+
+const { t, href } = useI18n(Astro.currentLocale);
+const page = t.struttura;
+---
+
+<BaseLayout title={t.meta.strutturaTitle} description={t.meta.strutturaDesc}>
+  <Header />
+  <main>
+    <PageHero
+      image="/images/struttura.jpg"
+      imageAlt={page.imageAlt}
+      brand={page.brand}
+      title={page.title}
+      lead={page.lead}
+      ctaHref={href('/stanze#prenota')}
+      ctaLabel={page.bookRooms}
+    />
+
+    <section class="section page-body">
+      <div class="container narrow reveal">
+        <p class="section-label">{page.bodyLabel}</p>
+        <h2 class="section-title">{page.bodyTitle}</h2>
+        {page.paragraphs.map((paragraph) => <p class="body-text">{paragraph}</p>)}
+      </div>
+    </section>
+
+    <section class="section services">
+      <div class="container">
+        <div class="services-head reveal">
+          <p class="section-label">{page.servicesTitle}</p>
+          <h2 class="section-title">{page.servicesTitle}</h2>
+        </div>
+        <div class="services-layout">
+          <ul class="service-list reveal">
+            {page.services.map((item) => <li>{item}</li>)}
+          </ul>
+          <div class="services-media reveal reveal-delay-1">
+            <img src="/images/servizi.jpg" alt={page.servicesImageAlt} width="800" height="560" loading="lazy" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section rates">
+      <div class="container reveal">
+        <p class="section-label">{page.ratesTitle}</p>
+        <h2 class="section-title">{page.ratesTitle}</h2>
+        <div class="rate-list">
+          {
+            page.rates.map((rate) => (
+              <div class="rate-item">
+                <h3>{rate.label}</h3>
+                <p class="price">{rate.price}</p>
+                <p>{rate.note}</p>
+              </div>
+            ))
+          }
+        </div>
+        <p class="rate-note">{page.mealRate}</p>
+        <p class="rate-note">{page.open}</p>
+        <a class="btn btn-accent" href={href('/stanze#prenota')}>{page.bookRooms}</a>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .narrow {
+    max-width: 44rem;
+  }
+
+  .body-text {
+    font-size: 1.05rem;
+    font-weight: 300;
+    line-height: 1.75;
+    color: var(--ink);
+    margin: 1.25rem 0;
+  }
+
+  .services {
+    background: var(--mist);
+  }
+
+  .services-head {
+    margin-bottom: 2rem;
+  }
+
+  .services-layout {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+
+  .service-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem 1.5rem;
+  }
+
+  .service-list li {
+    padding-left: 1.2rem;
+    position: relative;
+    color: var(--forest-mid);
+  }
+
+  .service-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.55rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--accent);
+  }
+
+  .services-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .rates {
+    background: var(--cream);
+  }
+
+  .rate-list {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+    margin: 2rem 0 1.25rem;
+  }
+
+  .rate-item {
+    padding-top: 1rem;
+    border-top: 1px solid rgba(20, 32, 27, 0.12);
+  }
+
+  .rate-item h3 {
+    font-size: 0.95rem;
+    font-weight: 500;
+    margin-bottom: 0.4rem;
+  }
+
+  .price {
+    font-family: var(--font-display);
+    font-size: 1.65rem;
+    color: var(--forest-deep);
+  }
+
+  .rate-item p:last-child,
+  .rate-note {
+    font-size: 0.85rem;
+    color: var(--stone);
+    font-weight: 300;
+  }
+
+  .rate-note {
+    margin-bottom: 0.5rem;
+  }
+
+  .rates :global(.btn) {
+    margin-top: 1.5rem;
+  }
+
+  @media (max-width: 900px) {
+    .services-layout,
+    .service-list,
+    .rate-list {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
