@@ -8,15 +8,16 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-# Serve static
+# Run Node standalone server (static pages + /api/prenota)
 FROM node:22-alpine
 WORKDIR /app
 
-RUN npm install -g serve@14
-
 COPY --from=build /app/dist ./dist
+COPY --from=build /app/package.json ./
+COPY --from=build /app/node_modules ./node_modules
 
+ENV HOST=0.0.0.0
 ENV PORT=3000
 EXPOSE 3000
 
-CMD ["sh", "-c", "serve -s dist -l tcp://0.0.0.0:${PORT}"]
+CMD ["node", "./dist/server/entry.mjs"]

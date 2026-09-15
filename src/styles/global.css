@@ -40,6 +40,7 @@ body {
   background: var(--mist-soft);
   line-height: 1.6;
   overflow-x: hidden;
+  padding-bottom: 4.25rem;
 }
 
 img {
@@ -141,6 +142,17 @@ textarea {
 
 .btn-solid:hover {
   background: var(--forest-mid);
+}
+
+.btn-accent {
+  background: var(--accent);
+  color: var(--cream);
+  box-shadow: 0 8px 24px rgba(196, 92, 38, 0.35);
+}
+
+.btn-accent:hover {
+  background: #d46a32;
+  color: var(--cream);
 }
 
 /* Reveal motion */

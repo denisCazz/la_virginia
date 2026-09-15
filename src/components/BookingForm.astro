@@ -1,0 +1,292 @@
+---
+import { rooms } from '../data/rooms';
+---
+
+<section class="booking section" id="prenota">
+  <div class="container booking-layout">
+    <div class="booking-copy reveal">
+      <p class="section-label">Prenota</p>
+      <h2 class="section-title">Richiedi la tua camera</h2>
+      <p class="section-lead">
+        Compila la richiesta: arriva in locanda via email. Ti confermiamo disponibilità e tariffe
+        al più presto. Per le sere, è gradita anche la prenotazione a tavola.
+      </p>
+      <ul class="booking-points">
+        <li>Risposta su email e telefono</li>
+        <li>Check-in dalle 14:00 · check-out entro le 11:00</li>
+        <li>Sei camere doppie e una tripla</li>
+      </ul>
+      <a class="booking-call" href="tel:+390175259026">Oppure chiama 0175 259026</a>
+    </div>
+
+    <form class="booking-form reveal reveal-delay-1" id="booking-form" novalidate>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+      <div class="form-row">
+        <label for="room">Camera</label>
+        <select id="room" name="room" required>
+          <option value="">— Scegli la camera —</option>
+          {rooms.map((room) => <option value={room.id}>{room.name}</option>)}
+        </select>
+      </div>
+
+      <div class="form-row two">
+        <div>
+          <label for="checkIn">Arrivo</label>
+          <input id="checkIn" name="checkIn" type="date" required />
+        </div>
+        <div>
+          <label for="checkOut">Partenza</label>
+          <input id="checkOut" name="checkOut" type="date" required />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label for="guests">Ospiti</label>
+        <select id="guests" name="guests" required>
+          {[1, 2, 3, 4, 5, 6].map((n) => (
+            <option value={String(n)} selected={n === 2}>
+              {n} {n === 1 ? 'ospite' : 'ospiti'}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div class="form-row">
+        <label for="guestName">Nome e cognome</label>
+        <input id="guestName" name="guestName" type="text" required autocomplete="name" maxlength="80" />
+      </div>
+
+      <div class="form-row two">
+        <div>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" required autocomplete="email" />
+        </div>
+        <div>
+          <label for="phone">Telefono</label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label for="message">Note (facoltative)</label>
+        <textarea id="message" name="message" rows="4" maxlength="2000" placeholder="Allergie, orario di arrivo, culla, mezza pensione…"></textarea>
+      </div>
+
+      <button class="btn btn-accent" type="submit" id="booking-submit">Invia richiesta</button>
+      <p class="form-status" id="booking-status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<script>
+  const form = document.getElementById('booking-form') as HTMLFormElement | null;
+  const statusEl = document.getElementById('booking-status');
+  const submitBtn = document.getElementById('booking-submit') as HTMLButtonElement | null;
+  const checkIn = document.getElementById('checkIn') as HTMLInputElement | null;
+  const checkOut = document.getElementById('checkOut') as HTMLInputElement | null;
+
+  const today = new Date().toISOString().slice(0, 10);
+  if (checkIn) checkIn.min = today;
+  if (checkOut) checkOut.min = today;
+
+  const roomSelect = document.getElementById('room') as HTMLSelectElement | null;
+  const camera = new URLSearchParams(window.location.search).get('camera');
+  if (camera && roomSelect) {
+    roomSelect.value = camera;
+  }
+
+  checkIn?.addEventListener('change', () => {
+    if (!checkIn.value || !checkOut) return;
+    const next = new Date(checkIn.value);
+    next.setDate(next.getDate() + 1);
+    checkOut.min = next.toISOString().slice(0, 10);
+    if (checkOut.value && checkOut.value <= checkIn.value) {
+      checkOut.value = checkOut.min;
+    }
+  });
+
+  const requestId = crypto.randomUUID();
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!form || !statusEl || !submitBtn) return;
+
+    statusEl.textContent = '';
+    statusEl.className = 'form-status';
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Invio in corso…';
+
+    const data = Object.fromEntries(new FormData(form).entries());
+
+    try {
+      const response = await fetch('/api/prenota', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...data, requestId }),
+      });
+      const payload = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(payload.error || 'Non è stato possibile inviare la richiesta.');
+      }
+
+      statusEl.textContent = 'Richiesta inviata. Ti rispondiamo al più presto via email.';
+      statusEl.classList.add('is-ok');
+      form.reset();
+      if (checkIn) checkIn.min = today;
+      if (checkOut) checkOut.min = today;
+    } catch (error) {
+      statusEl.textContent =
+        error instanceof Error ? error.message : 'Qualcosa è andato storto. Prova a chiamarci.';
+      statusEl.classList.add('is-error');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Invia richiesta';
+    }
+  });
+</script>
+
+<style>
+  .booking {
+    background:
+      radial-gradient(ellipse 70% 60% at 90% 10%, rgba(196, 92, 38, 0.16), transparent 55%),
+      var(--forest-deep);
+    color: var(--cream);
+  }
+
+  .booking-layout {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  .booking :global(.section-label) {
+    color: rgba(232, 239, 233, 0.55);
+  }
+
+  .booking :global(.section-title),
+  .booking :global(.section-lead) {
+    color: var(--cream);
+  }
+
+  .booking :global(.section-lead) {
+    opacity: 0.78;
+  }
+
+  .booking-points {
+    margin: 1.5rem 0 1.25rem;
+    padding-left: 1.1rem;
+    color: rgba(247, 243, 235, 0.78);
+    font-weight: 300;
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .booking-call {
+    display: inline-block;
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid rgba(247, 243, 235, 0.4);
+    padding-bottom: 0.15rem;
+  }
+
+  .booking-form {
+    background: var(--cream);
+    color: var(--ink);
+    padding: clamp(1.5rem, 4vw, 2.25rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.05rem;
+  }
+
+  .hp {
+    position: absolute;
+    left: -9999px;
+    opacity: 0;
+    height: 0;
+    width: 0;
+  }
+
+  .form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .form-row.two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .form-row.two > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  label {
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--forest-mid);
+  }
+
+  input,
+  select,
+  textarea {
+    border: none;
+    border-bottom: 1px solid rgba(20, 32, 27, 0.22);
+    background: transparent;
+    padding: 0.7rem 0;
+    color: var(--ink);
+    border-radius: 0;
+    outline: none;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-bottom-color: var(--forest);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 6rem;
+  }
+
+  .booking-form :global(.btn) {
+    align-self: flex-start;
+    margin-top: 0.35rem;
+    min-width: 12rem;
+  }
+
+  .form-status {
+    font-size: 0.9rem;
+    min-height: 1.2em;
+  }
+
+  .form-status.is-ok {
+    color: var(--moss);
+  }
+
+  .form-status.is-error {
+    color: #9b2c2c;
+  }
+
+  @media (max-width: 860px) {
+    .booking-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .form-row.two {
+      grid-template-columns: 1fr;
+    }
+
+    .booking-form :global(.btn) {
+      width: 100%;
+    }
+  }
+</style>

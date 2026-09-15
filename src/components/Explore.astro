@@ -1,22 +1,35 @@
 ---
-const items = [
+const featured = [
   {
-    title: "L'ospitalità",
-    href: '/galleria#ospitalita',
-    image: '/images/ospitalita.jpg',
-    text: 'Camere accoglienti e l\'atmosfera di una locanda antica.',
+    title: 'Le camere',
+    href: '/stanze',
+    image: '/images/galleria-3.jpg',
+    text: 'Suite romantiche, Camera di Leonardo, dei Briganti e le stanze del cascinale.',
+    cta: 'Scopri e prenota',
   },
   {
-    title: 'I piatti',
-    href: '/galleria#piatti',
-    image: '/images/piatti.jpg',
-    text: 'Cucina tipica piemontese, sapori di valle e stagioni.',
+    title: 'La cucina',
+    href: '/cucina',
+    image: '/images/galleria-2.jpg',
+    text: 'Pasta di casa, forno a legna e i piatti tipici della Valle Po.',
+    cta: 'Vedi i piatti',
+  },
+];
+
+const secondary = [
+  {
+    title: 'I vini d’importazione',
+    href: '/vini',
+    image: '/images/vini.jpg',
+    text: 'La crota: trecento etichette, con una selezione che arriva da oltre le Alpi.',
+    cta: 'Entra in cantina',
   },
   {
-    title: 'Nei dintorni',
+    title: 'Il territorio',
     href: '/territorio',
     image: '/images/monviso.jpg',
     text: 'Monviso, castelli e itinerari nelle Terre del Marchesato.',
+    cta: 'Esplora',
   },
 ];
 ---
@@ -25,20 +38,35 @@ const items = [
   <div class="container">
     <div class="explore-intro reveal">
       <p class="section-label">Scopri</p>
-      <h2 class="section-title">Tre modi di vivere la Virginia</h2>
-      <p class="section-lead">Dalla tavola alle camere, fino ai sentieri sotto il Monviso.</p>
+      <h2 class="section-title">Quattro modi di vivere la Virginia</h2>
+      <p class="section-lead">Camere e cucina al centro. Poi la crota, e i sentieri sotto il Monviso.</p>
     </div>
 
-    <div class="explore-grid">
+    <div class="explore-featured">
       {
-        items.map((item, i) => (
-          <a href={item.href} class={`explore-item reveal reveal-delay-${i + 1}`}>
+        featured.map((item, i) => (
+          <a href={item.href} class={`explore-item is-featured reveal reveal-delay-${i + 1}`}>
             <div class="explore-image">
-              <img src={item.image} alt="" width="600" height="400" loading="lazy" />
+              <img src={item.image} alt="" width="900" height="620" loading="lazy" />
             </div>
             <h3>{item.title}</h3>
             <p>{item.text}</p>
-            <span class="explore-link">Esplora</span>
+            <span class="explore-link">{item.cta}</span>
+          </a>
+        ))
+      }
+    </div>
+
+    <div class="explore-secondary">
+      {
+        secondary.map((item, i) => (
+          <a href={item.href} class={`explore-item reveal reveal-delay-${i + 1}`}>
+            <div class="explore-image">
+              <img src={item.image} alt="" width="700" height="460" loading="lazy" />
+            </div>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+            <span class="explore-link">{item.cta}</span>
           </a>
         ))
       }
@@ -57,10 +85,15 @@ const items = [
     margin-bottom: clamp(2.5rem, 6vw, 4rem);
   }
 
-  .explore-grid {
+  .explore-featured,
+  .explore-secondary {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: 1fr 1fr;
     gap: clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  .explore-featured {
+    margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
   }
 
   .explore-item {
@@ -70,8 +103,12 @@ const items = [
 
   .explore-image {
     overflow: hidden;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 11;
     margin-bottom: 1.25rem;
+  }
+
+  .is-featured .explore-image {
+    aspect-ratio: 4 / 3;
   }
 
   .explore-image img {
@@ -87,10 +124,14 @@ const items = [
 
   .explore-item h3 {
     font-family: var(--font-display);
-    font-size: 1.85rem;
+    font-size: 1.65rem;
     font-weight: 500;
     color: var(--forest-deep);
     margin-bottom: 0.4rem;
+  }
+
+  .is-featured h3 {
+    font-size: clamp(2rem, 3.5vw, 2.6rem);
   }
 
   .explore-item p {
@@ -105,15 +146,15 @@ const items = [
     font-weight: 500;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--moss);
+    color: var(--accent);
     border-bottom: 1px solid currentColor;
     padding-bottom: 0.1rem;
   }
 
   @media (max-width: 800px) {
-    .explore-grid {
+    .explore-featured,
+    .explore-secondary {
       grid-template-columns: 1fr;
-      gap: 2.5rem;
     }
   }
 </style>

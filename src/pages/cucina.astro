@@ -1,0 +1,206 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PageHero from '../components/PageHero.astro';
+import { dishes } from '../data/dishes';
+import '../styles/global.css';
+---
+
+<BaseLayout
+  title="La cucina | Agriturismo la Virginia"
+  description="Cucina tipica piemontese a Revello: pasta fatta in casa, forno a legna, gnocchi al Tumin dl Mel, vitèl toné e il menù del giorno."
+>
+  <Header />
+  <main>
+    <PageHero
+      image="/images/galleria-2.jpg"
+      imageAlt="Gnocchi fatti in casa nella cucina della Virginia"
+      brand="La cucina"
+      title="Forno a legna, latte d’alpeggio, pasta di casa"
+      lead="I piatti della valle, cucinati come in locanda: ingredienti vicini, tempi lenti, tavola apparecchiata per famiglie e viandanti."
+      ctaHref="/#contatti"
+      ctaLabel="Prenota un tavolo"
+      ctaSecondaryHref="/stanze#prenota"
+      ctaSecondaryLabel="Soggiorna in locanda"
+    />
+
+    <section class="section intro">
+      <div class="container narrow reveal">
+        <p class="section-label">Tavola</p>
+        <h2 class="section-title">Sapori della Valle Po</h2>
+        <p class="body-text">
+          Il pane esce dal forno a legna. Il latte arriva dalle vacche che pascolano gli alpeggi
+          del Monviso. La pasta si tira in casa. In sala si mangia come si è sempre mangiato
+          da queste parti: un menù del giorno, vino a parte, e la crota a due passi.
+        </p>
+        <p class="body-text">
+          Aperti tutte le sere e la domenica a pranzo. Il menù del giorno parte da 25 euro,
+          vino escluso. È gradita la prenotazione.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-accent" href="/#contatti">Prenota pranzo o cena</a>
+          <a class="btn btn-solid" href="tel:+390175259026">0175 259026</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dishes">
+      <div class="container">
+        <div class="dishes-intro reveal">
+          <p class="section-label">I piatti</p>
+          <h2 class="section-title">Quello che torna, stagione dopo stagione</h2>
+        </div>
+        <div class="dish-grid">
+          {
+            dishes.map((dish, i) => (
+              <article class={`dish-card reveal reveal-delay-${(i % 3) + 1}`}>
+                <div class="dish-image">
+                  <img src={dish.image} alt={dish.imageAlt} width="700" height="520" loading="lazy" />
+                </div>
+                <p class="dish-course">{dish.course}</p>
+                <h3>{dish.name}</h3>
+                <p>{dish.text}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="section closing">
+      <div class="container closing-layout">
+        <div class="closing-media reveal">
+          <img src="/images/pane.jpg" alt="Pane rustico appena sfornato" width="900" height="700" loading="lazy" />
+        </div>
+        <div class="closing-copy reveal reveal-delay-1">
+          <p class="section-label">Degustazioni</p>
+          <h2 class="section-title">Salumi, formaggi e vini della casa</h2>
+          <p class="body-text">
+            Oltre alla tavola, organizziamo degustazioni guidate dei prodotti tipici e della
+            nostra azienda. Un modo per fermarsi in crota anche senza pernottare.
+          </p>
+          <a class="btn btn-accent" href="/#contatti">Scrivici per un tavolo</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .narrow {
+    max-width: 40rem;
+  }
+
+  .body-text {
+    font-size: 1.05rem;
+    font-weight: 300;
+    line-height: 1.75;
+    margin: 1.15rem 0;
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+
+  .dishes {
+    background: var(--mist);
+  }
+
+  .dishes-intro {
+    margin-bottom: 2.5rem;
+  }
+
+  .dish-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  .dish-image {
+    overflow: hidden;
+    aspect-ratio: 5 / 4;
+    margin-bottom: 1rem;
+  }
+
+  .dish-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease-out);
+  }
+
+  .dish-card:hover .dish-image img {
+    transform: scale(1.05);
+  }
+
+  .dish-course {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.3rem;
+  }
+
+  .dish-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    font-weight: 500;
+    color: var(--forest-deep);
+    margin-bottom: 0.45rem;
+  }
+
+  .dish-card p:last-child {
+    font-weight: 300;
+    color: var(--stone);
+  }
+
+  .closing {
+    background: var(--forest-deep);
+    color: var(--cream);
+    padding-block: 0;
+  }
+
+  .closing-layout {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: clamp(2rem, 6vw, 4.5rem);
+    align-items: center;
+    padding-block: clamp(3rem, 8vw, 5rem);
+  }
+
+  .closing-media img {
+    width: 100%;
+    height: 100%;
+    min-height: 22rem;
+    object-fit: cover;
+  }
+
+  .closing :global(.section-label) {
+    color: rgba(232, 239, 233, 0.55);
+  }
+
+  .closing :global(.section-title) {
+    color: var(--cream);
+  }
+
+  .closing .body-text {
+    color: rgba(247, 243, 235, 0.78);
+  }
+
+  @media (max-width: 800px) {
+    .dish-grid,
+    .closing-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .cta-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+</style>

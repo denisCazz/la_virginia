@@ -6,7 +6,7 @@
     <div class="contatti-intro reveal">
       <p class="section-label">Contattaci</p>
       <h2 class="section-title">Scrivici per un soggiorno o una cena</h2>
-      <p class="section-lead">Rispondiamo volentieri a richieste di informazioni, prenotazioni e tavoli.</p>
+      <p class="section-lead">Per un tavolo o una degustazione, scrivici qui. Per le camere usa la <a href="/stanze#prenota">prenotazione soggiorno</a>.</p>
     </div>
 
     <div class="contatti-grid">
@@ -74,8 +74,9 @@
       linear-gradient(180deg, var(--mist-soft) 0%, var(--mist) 100%);
   }
 
-  .contatti-intro {
-    margin-bottom: clamp(2.5rem, 5vw, 3.5rem);
+  .contatti-intro :global(a) {
+    color: var(--forest);
+    border-bottom: 1px solid currentColor;
   }
 
   .contatti-grid {

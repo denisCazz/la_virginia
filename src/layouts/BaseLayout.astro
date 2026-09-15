@@ -1,4 +1,7 @@
 ---
+import StickyCta from '../components/StickyCta.astro';
+import '../styles/global.css';
+
 interface Props {
   title?: string;
   description?: string;
@@ -24,6 +27,7 @@ const {
   </head>
   <body>
     <slot />
+    <StickyCta />
     <script>
       const reveals = document.querySelectorAll('.reveal');
       const observer = new IntersectionObserver(

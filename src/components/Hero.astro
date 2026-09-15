@@ -25,8 +25,8 @@ const {
     <h1 class="hero-title">{headline}</h1>
     <p class="hero-lead">{lead}</p>
     <div class="hero-actions">
-      <a href="/#contatti" class="btn btn-primary">Prenota un soggiorno</a>
-      <a href="/struttura" class="btn btn-ghost">Scopri la struttura</a>
+      <a href="/stanze#prenota" class="btn btn-accent">Prenota un soggiorno</a>
+      <a href="/cucina" class="btn btn-ghost">Scopri la cucina</a>
     </div>
   </div>
 </section>
@@ -70,7 +70,7 @@ const {
   .hero-content {
     position: relative;
     z-index: 2;
-    padding-bottom: clamp(3.5rem, 10vw, 6rem);
+    padding-bottom: calc(4.75rem + clamp(2.75rem, 8vw, 5rem));
     padding-top: calc(var(--header-h) + 2rem);
     max-width: 40rem;
     margin-left: max(1.25rem, calc((100% - 1120px) / 2));

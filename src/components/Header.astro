@@ -3,9 +3,10 @@ const pathname = Astro.url.pathname;
 
 const links = [
   { href: '/', label: 'Home' },
-  { href: '/struttura', label: 'La struttura' },
-  { href: '/galleria', label: 'Galleria' },
-  { href: '/territorio', label: 'Il territorio' },
+  { href: '/stanze', label: 'Camere' },
+  { href: '/cucina', label: 'Cucina' },
+  { href: '/vini', label: 'Vini' },
+  { href: '/territorio', label: 'Territorio' },
 ];
 ---
 
@@ -36,7 +37,7 @@ const links = [
           ))
         }
       </ul>
-      <a href="/#contatti" class="nav-cta">Contattaci</a>
+      <a href="/stanze#prenota" class="nav-cta">Prenota</a>
     </nav>
   </div>
 </header>
@@ -113,15 +114,17 @@ const links = [
   }
 
   .nav-cta {
-    padding: 0.55rem 1.1rem;
-    border: 1px solid rgba(247, 243, 235, 0.35);
+    padding: 0.55rem 1.15rem;
+    border: 1px solid transparent;
+    background: var(--accent);
+    color: var(--cream) !important;
     font-size: 0.8rem !important;
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
 
   .nav-cta:hover {
-    background: rgba(247, 243, 235, 0.1);
+    background: #d46a32;
   }
 
   .nav-toggle {

@@ -6,7 +6,7 @@
     <div class="storia-media reveal">
       <img
         src="/images/storia.jpg"
-        alt="Le antiche origini della locanda"
+        alt="Sala da pranzo della locanda, volte in mattoni e tavoli imbanditi"
         width="800"
         height="600"
         loading="lazy"
@@ -21,7 +21,10 @@
         appendice occitana, esattamente nella Valle del Po, dove nasce l'omonimo fiume: terra
         disseminata di monasteri e abbazie, da Staffarda a Revello e Rifreddo.
       </p>
-      <a href="/territorio" class="btn btn-solid">Il territorio e gli itinerari</a>
+      <div class="storia-actions">
+        <a href="/territorio" class="btn btn-solid">Il territorio e gli itinerari</a>
+        <a href="/stanze#prenota" class="btn btn-accent">Prenota un soggiorno</a>
+      </div>
     </div>
   </div>
 </section>
@@ -68,6 +71,12 @@
     line-height: 1.75;
     color: rgba(247, 243, 235, 0.78);
     margin-bottom: 2rem;
+  }
+
+  .storia-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
   }
 
   .storia :global(.btn-solid) {

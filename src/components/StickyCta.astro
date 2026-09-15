@@ -1,0 +1,92 @@
+---
+---
+
+<aside class="sticky-cta" aria-label="Prenota">
+  <div class="sticky-inner">
+    <p class="sticky-copy">
+      <span class="sticky-kicker">Camere e tavoli</span>
+      <span class="sticky-place">Revello · Valle Po</span>
+    </p>
+    <div class="sticky-actions">
+      <a class="btn btn-accent sticky-book" href="/stanze#prenota">Prenota ora</a>
+      <a class="sticky-phone" href="tel:+390175259026">0175 259026</a>
+    </div>
+  </div>
+</aside>
+
+<style>
+  .sticky-cta {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 90;
+    background: rgba(7, 26, 20, 0.94);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid rgba(247, 243, 235, 0.12);
+    color: var(--cream);
+  }
+
+  .sticky-inner {
+    width: min(1120px, calc(100% - 1.5rem));
+    margin-inline: auto;
+    min-height: 4.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .sticky-copy {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+
+  .sticky-kicker {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+
+  .sticky-place {
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.65;
+    margin-top: 0.15rem;
+  }
+
+  .sticky-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .sticky-book {
+    padding: 0.7rem 1.25rem;
+  }
+
+  .sticky-phone {
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid rgba(247, 243, 235, 0.35);
+    padding-bottom: 0.1rem;
+  }
+
+  .sticky-phone:hover {
+    border-bottom-color: var(--cream);
+  }
+
+  @media (max-width: 640px) {
+    .sticky-place {
+      display: none;
+    }
+
+    .sticky-phone {
+      display: none;
+    }
+
+    .sticky-book {
+      width: auto;
+    }
+  }
+</style>
