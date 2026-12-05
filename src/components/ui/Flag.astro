@@ -1,0 +1,47 @@
+---
+import type { Lang } from '../../i18n';
+interface Props {
+  lang: Lang;
+  size?: number;
+}
+const { lang, size = 22 } = Astro.props;
+const h = Math.round((size * 2) / 3);
+---
+
+<span class="flag" style={`width:${size}px;height:${h}px`} aria-hidden="true">
+  {
+    lang === 'it' ? (
+      <svg viewBox="0 0 3 2" width={size} height={h}>
+        <rect width="1" height="2" fill="#009246" /><rect x="1" width="1" height="2" fill="#fff" /><rect x="2" width="1" height="2" fill="#ce2b37" />
+      </svg>
+    ) : lang === 'fr' ? (
+      <svg viewBox="0 0 3 2" width={size} height={h}>
+        <rect width="1" height="2" fill="#002654" /><rect x="1" width="1" height="2" fill="#fff" /><rect x="2" width="1" height="2" fill="#ce1126" />
+      </svg>
+    ) : (
+      <svg viewBox="0 0 60 40" width={size} height={h} preserveAspectRatio="none">
+        <clipPath id="gb-clip"><path d="M0 0v40h60V0z" /></clipPath>
+        <g clip-path="url(#gb-clip)">
+          <path d="M0 0v40h60V0z" fill="#012169" />
+          <path d="M0 0l60 40m0-40L0 40" stroke="#fff" stroke-width="8" />
+          <path d="M0 0l60 40m0-40L0 40" stroke="#C8102E" stroke-width="3" />
+          <path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="12" />
+          <path d="M30 0v40M0 20h60" stroke="#C8102E" stroke-width="7" />
+        </g>
+      </svg>
+    )
+  }
+</span>
+
+<style>
+  .flag {
+    display: inline-flex;
+    overflow: hidden;
+    border-radius: 3px;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+    flex-shrink: 0;
+  }
+  .flag svg {
+    display: block;
+  }
+</style>

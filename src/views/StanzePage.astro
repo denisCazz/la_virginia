@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import CtaBand from '../components/CtaBand.astro';
 import PageHero from '../components/PageHero.astro';
 import BookingForm from '../components/BookingForm.astro';
 import { roomMeta } from '../data/rooms';
@@ -19,6 +20,7 @@ const rooms = roomMeta.map((room) => ({
   <Header />
   <main>
     <PageHero
+      waText={t.cta.waRoom}
       image="/images/galleria-3.jpg"
       imageAlt={page.imageAlt}
       brand={page.brand}
@@ -87,6 +89,7 @@ const rooms = roomMeta.map((room) => ({
 
     <BookingForm />
   </main>
+  <CtaBand context="stanze" waText={t.cta.waRoom} />
   <Footer />
 </BaseLayout>
 

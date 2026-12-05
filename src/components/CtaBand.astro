@@ -1,0 +1,145 @@
+---
+import { useI18n } from '../i18n';
+import { contact, whatsappHref } from '../data/contact';
+import Icon from './ui/Icon.astro';
+
+interface Props {
+  /** Messaggio WhatsApp precompilato, per contesto (camera, tavolo, prodotti). */
+  waText?: string;
+  context?: string;
+}
+
+const { t, href } = useI18n(Astro.currentLocale);
+const { waText = t.cta.waGeneric, context = 'page' } = Astro.props;
+---
+
+<section class="cta-band" aria-labelledby={`cta-band-${context}`}>
+  <div class="container band-inner reveal">
+    <div class="band-copy">
+      <p class="band-label">{t.cta.bandLabel}</p>
+      <h2 id={`cta-band-${context}`}>{t.cta.bandTitle}</h2>
+      <p class="band-lead">{t.cta.bandLead}</p>
+    </div>
+    <div class="band-actions">
+      <a class="band-btn band-wa" href={whatsappHref(waText)} target="_blank" rel="noopener" data-cta={`whatsapp-band-${context}`}>
+        <Icon name="whatsapp" size={22} />
+        <span><strong>{t.cta.whatsappLong}</strong><small>{contact.mobile}</small></span>
+      </a>
+      <a class="band-btn band-call" href={contact.phoneHref} data-cta={`call-band-${context}`}>
+        <Icon name="phone" size={20} />
+        <span><strong>{t.cta.callLong}</strong><small>{contact.phone}</small></span>
+      </a>
+      <a class="band-link" href={href('/stanze#prenota')} data-cta={`book-band-${context}`}>
+        {t.cta.bookRoom} <Icon name="arrow" size={16} />
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-band {
+    background:
+      radial-gradient(ellipse 70% 120% at 100% 0%, rgba(196, 92, 38, 0.22), transparent 60%),
+      var(--forest);
+    color: var(--cream);
+    padding-block: clamp(3rem, 8vw, 5rem);
+  }
+
+  .band-inner {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+
+  .band-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #f0a77c;
+    margin-bottom: 0.7rem;
+  }
+
+  .band-copy h2 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4.5vw, 3rem);
+    font-weight: 500;
+    line-height: 1.1;
+  }
+
+  .band-lead {
+    margin-top: 0.9rem;
+    font-weight: 300;
+    color: rgba(247, 243, 235, 0.8);
+    max-width: 32rem;
+  }
+
+  .band-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .band-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1rem 1.25rem;
+    transition: transform 0.3s var(--ease-out), background 0.3s ease;
+  }
+
+  .band-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .band-btn span {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+
+  .band-btn strong {
+    font-weight: 500;
+  }
+
+  .band-btn small {
+    font-size: 0.82rem;
+    opacity: 0.8;
+  }
+
+  .band-wa {
+    background: #1f9e4f;
+    box-shadow: 0 10px 28px rgba(31, 158, 79, 0.3);
+  }
+
+  .band-wa:hover {
+    background: #25b35a;
+  }
+
+  .band-call {
+    border: 1px solid rgba(247, 243, 235, 0.3);
+  }
+
+  .band-call:hover {
+    background: rgba(247, 243, 235, 0.06);
+  }
+
+  .band-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    align-self: flex-start;
+    margin-top: 0.25rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 0.15rem;
+  }
+
+  @media (max-width: 860px) {
+    .band-inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

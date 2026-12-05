@@ -58,18 +58,12 @@ const {
       );
       reveals.forEach((el) => observer.observe(el));
 
-      const header = document.querySelector('.site-header');
-      const onScroll = () => {
-        header?.classList.toggle('is-scrolled', window.scrollY > 40);
-      };
-      onScroll();
-      window.addEventListener('scroll', onScroll, { passive: true });
-
-      const toggle = document.querySelector('.nav-toggle');
-      const nav = document.querySelector('.site-nav');
-      toggle?.addEventListener('click', () => {
-        const open = nav?.classList.toggle('is-open');
-        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      document.addEventListener('click', (e) => {
+        const el = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-cta]');
+        if (!el) return;
+        const w = window as unknown as { dataLayer?: unknown[]; gtag?: (...a: unknown[]) => void };
+        w.dataLayer?.push({ event: 'cta_click', cta: el.dataset.cta });
+        w.gtag?.('event', 'cta_click', { cta: el.dataset.cta });
       });
     </script>
   </body>

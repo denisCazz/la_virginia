@@ -2,9 +2,12 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import CtaBand from '../components/CtaBand.astro';
 import PageHero from '../components/PageHero.astro';
 import { useI18n } from '../i18n';
 import { productMeta } from '../data/products';
+import { whatsappHref } from '../data/contact';
+import Icon from '../components/ui/Icon.astro';
 
 const { t, href } = useI18n(Astro.currentLocale);
 const page = t.azienda;
@@ -15,6 +18,7 @@ const notifyHref = `mailto:info@lavirginia.it?subject=${encodeURIComponent(page.
   <Header />
   <main>
     <PageHero
+      waText={t.cta.waShop}
       image="/images/orto-patate.jpg"
       imageAlt={page.imageAlt}
       brand={page.brand}
@@ -134,12 +138,13 @@ const notifyHref = `mailto:info@lavirginia.it?subject=${encodeURIComponent(page.
           }
         </div>
         <div class="cta-row reveal">
-          <a class="btn btn-accent" href={href('/#contatti')}>{page.shopCta}</a>
+          <a class="btn btn-wa" href={whatsappHref(t.cta.waShop)} target="_blank" rel="noopener" data-cta="whatsapp-shop"><Icon name="whatsapp" size={18} />{page.shopCta}</a>
           <a class="btn btn-solid" href={notifyHref}>{page.shopNotify}</a>
         </div>
       </div>
     </section>
   </main>
+  <CtaBand context="azienda" waText={t.cta.waShop} />
   <Footer />
 </BaseLayout>
 
@@ -384,6 +389,15 @@ const notifyHref = `mailto:info@lavirginia.it?subject=${encodeURIComponent(page.
     margin: 0;
     background: var(--cream);
     border-color: var(--cream);
+  }
+
+  .btn-wa {
+    background: #1f9e4f;
+    color: #fff;
+  }
+
+  .btn-wa:hover {
+    background: #25b35a;
   }
 
   .cta-row {

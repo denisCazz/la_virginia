@@ -1,8 +1,10 @@
 ---
 import { roomMeta } from '../data/rooms';
 import { useI18n } from '../i18n';
+import { contact } from '../data/contact';
+import Icon from './ui/Icon.astro';
 
-const { t } = useI18n(Astro.currentLocale);
+const { lang, t } = useI18n(Astro.currentLocale);
 const rooms = roomMeta.map((room) => ({
   id: room.id,
   name: t.stanze.rooms[room.id].name,
@@ -13,6 +15,10 @@ const messages = {
   success: t.booking.success,
   error: t.booking.error,
   errorFallback: t.booking.errorFallback,
+  lang,
+  wa: contact.whatsapp,
+  waIntro: t.cta.waRoom.split('.')[0] + '.',
+  labels: { room: t.booking.room, checkIn: t.booking.checkIn, checkOut: t.booking.checkOut, guests: t.booking.guests },
 };
 ---
 
@@ -82,7 +88,13 @@ const messages = {
         <textarea id="message" name="message" rows="4" maxlength="2000" placeholder={t.booking.notesPh}></textarea>
       </div>
 
-      <button class="btn btn-accent" type="submit" id="booking-submit">{t.booking.submit}</button>
+      <div class="booking-actions">
+        <button class="btn btn-accent" type="submit" id="booking-submit" data-cta="booking-submit">{t.booking.submit}</button>
+        <button class="btn btn-wa" type="button" id="booking-wa" data-cta="booking-whatsapp">
+          <Icon name="whatsapp" size={18} />{t.contact.waSend}
+        </button>
+      </div>
+      <p class="booking-hint">{t.contact.waAlt}</p>
       <p class="form-status" id="booking-status" role="status" aria-live="polite"></p>
     </form>
   </div>
@@ -116,6 +128,22 @@ const messages = {
   });
 
   const requestId = crypto.randomUUID();
+
+  document.getElementById('booking-wa')?.addEventListener('click', () => {
+    const d = Object.fromEntries(new FormData(form).entries());
+    const fmt = (v) => (v ? new Date(v + 'T12:00').toLocaleDateString(messages.lang) : '…');
+    const roomName = roomSelect?.selectedOptions?.[0]?.value ? roomSelect.selectedOptions[0].text : '…';
+    const lines = [
+      messages.waIntro,
+      '• ' + messages.labels.room + ': ' + roomName,
+      '• ' + messages.labels.checkIn + ': ' + fmt(d.checkIn),
+      '• ' + messages.labels.checkOut + ': ' + fmt(d.checkOut),
+      '• ' + messages.labels.guests + ': ' + (d.guests || '…'),
+    ];
+    if (d.message) lines.push('', d.message);
+    if (d.guestName) lines.push('', '— ' + d.guestName);
+    window.open('https://wa.me/' + messages.wa + '?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+  });
 
   form?.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -296,6 +324,32 @@ const messages = {
 
     .booking-form :global(.btn) {
       width: 100%;
+    }
+  }
+  .booking-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .btn-wa {
+    background: #1f9e4f;
+    color: #fff;
+  }
+
+  .btn-wa:hover {
+    background: #25b35a;
+  }
+
+  .booking-hint {
+    font-size: 0.85rem;
+    color: var(--stone);
+    margin-top: 0.6rem;
+  }
+
+  @media (max-width: 600px) {
+    .booking-actions {
+      flex-direction: column;
     }
   }
 </style>

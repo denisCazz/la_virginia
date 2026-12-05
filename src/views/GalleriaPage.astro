@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import CtaBand from '../components/CtaBand.astro';
 import { useI18n } from '../i18n';
 import { galleryGroups, photos } from '../data/gallery';
 
@@ -60,6 +61,7 @@ const page = t.galleria;
       <button type="button" class="lb-nav lb-next" aria-label={page.next}>›</button>
     </dialog>
   </main>
+  <CtaBand context="galleria" />
   <Footer />
 </BaseLayout>
 

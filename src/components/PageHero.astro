@@ -1,4 +1,8 @@
 ---
+import { useI18n } from '../i18n';
+import { whatsappHref } from '../data/contact';
+import Icon from './ui/Icon.astro';
+
 interface Props {
   image: string;
   imageAlt: string;
@@ -9,8 +13,12 @@ interface Props {
   ctaLabel?: string;
   ctaSecondaryHref?: string;
   ctaSecondaryLabel?: string;
+  /** Messaggio WhatsApp precompilato: se presente mostra il link rapido. */
+  waText?: string;
+  imagePosition?: string;
 }
 
+const { t } = useI18n(Astro.currentLocale);
 const {
   image,
   imageAlt,
@@ -21,44 +29,52 @@ const {
   ctaLabel,
   ctaSecondaryHref,
   ctaSecondaryLabel,
+  waText = t.cta.waGeneric,
+  imagePosition = 'center 45%',
 } = Astro.props;
 ---
 
 <section class="page-hero">
   <div class="page-hero-media">
-    <img src={image} alt={imageAlt} width="1600" height="900" />
+    <img src={image} alt={imageAlt} width="1600" height="900" fetchpriority="high" style={`object-position:${imagePosition}`} />
   </div>
   <div class="page-hero-scrim"></div>
   <div class="page-hero-content container">
-    <p class="hero-brand">{brand}</p>
+    <p class="hero-eyebrow">{brand}</p>
     <h1>{title}</h1>
-    <p>{lead}</p>
+    <p class="hero-lead">{lead}</p>
     {
       (ctaHref && ctaLabel) || (ctaSecondaryHref && ctaSecondaryLabel) ? (
         <div class="hero-actions">
           {ctaHref && ctaLabel ? (
-            <a href={ctaHref} class="btn btn-accent">
+            <a href={ctaHref} class="btn btn-accent" data-cta="hero-primary">
               {ctaLabel}
             </a>
           ) : null}
           {ctaSecondaryHref && ctaSecondaryLabel ? (
-            <a href={ctaSecondaryHref} class="btn btn-ghost">
+            <a href={ctaSecondaryHref} class="btn btn-ghost" data-cta="hero-secondary">
               {ctaSecondaryLabel}
             </a>
           ) : null}
         </div>
       ) : null
     }
+    <a class="hero-wa" href={whatsappHref(waText)} target="_blank" rel="noopener" data-cta="whatsapp-hero">
+      <Icon name="whatsapp" size={18} />
+      {t.cta.whatsappLong}
+    </a>
   </div>
 </section>
 
 <style>
   .page-hero {
     position: relative;
-    min-height: 72svh;
+    min-height: min(80svh, 46rem);
     display: flex;
     align-items: flex-end;
     color: var(--cream);
+    overflow: hidden;
+    background: var(--forest-deep);
   }
 
   .page-hero-media {
@@ -70,22 +86,28 @@ const {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 40%;
   }
 
   .page-hero-scrim {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(7, 26, 20, 0.32) 0%, rgba(7, 26, 20, 0.82) 100%);
+    background:
+      linear-gradient(180deg, rgba(7, 26, 20, 0.5) 0%, rgba(7, 26, 20, 0.1) 28%, rgba(7, 26, 20, 0.55) 55%, rgba(7, 26, 20, 0.92) 100%),
+      linear-gradient(90deg, rgba(7, 26, 20, 0.55) 0%, rgba(7, 26, 20, 0) 60%);
   }
 
   .page-hero-content {
     position: relative;
     z-index: 1;
-    padding-bottom: calc(4.75rem + 2.5rem);
     padding-top: calc(var(--header-h) + 3rem);
-    max-width: 38rem;
+    padding-bottom: clamp(3rem, 7vw, 5rem);
+    max-width: min(1120px, calc(100% - 2.5rem));
     animation: fadeUp 0.9s var(--ease-out) both;
+    text-shadow: 0 1px 18px rgba(7, 26, 20, 0.45);
+  }
+
+  .page-hero-content > * {
+    max-width: 40rem;
   }
 
   @keyframes fadeUp {
@@ -93,37 +115,100 @@ const {
     to { opacity: 1; transform: translateY(0); }
   }
 
-  .hero-brand {
-    font-family: var(--font-display);
-    font-size: clamp(2.5rem, 6vw, 4rem);
-    font-weight: 600;
-    line-height: 1;
-    margin-bottom: 0.75rem;
+  .hero-eyebrow {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #f5c19f;
+    margin-bottom: 0.9rem;
+    padding: 0.4rem 0.75rem;
+    background: rgba(7, 26, 20, 0.6);
+    backdrop-filter: blur(6px);
+    text-shadow: none;
   }
 
   .page-hero-content h1 {
-    font-family: var(--font-body);
-    font-size: 1.15rem;
-    font-weight: 400;
-    margin-bottom: 0.5rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 6vw, 4.25rem);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.015em;
   }
 
-  .page-hero-content p:nth-of-type(2) {
-    font-weight: 300;
-    opacity: 0.78;
+  .hero-lead {
+    margin-top: 1rem;
+    font-size: clamp(1rem, 1.6vw, 1.12rem);
+    line-height: 1.6;
+    color: rgba(247, 243, 235, 0.92);
   }
 
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
-    margin-top: 1.75rem;
+    margin-top: 1.9rem;
+    text-shadow: none;
   }
 
-  @media (max-width: 600px) {
+  .hero-actions :global(.btn-ghost) {
+    background: rgba(7, 26, 20, 0.35);
+    backdrop-filter: blur(6px);
+  }
+
+  .hero-wa {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.15rem;
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--cream);
+    border-bottom: 1px solid rgba(247, 243, 235, 0.4);
+    padding-bottom: 0.15rem;
+  }
+
+  .hero-wa :global(svg) {
+    color: #4ade80;
+  }
+
+  @media (max-width: 760px) {
+    .page-hero {
+      min-height: 88svh;
+    }
+
+    .page-hero-scrim {
+      background: linear-gradient(
+        180deg,
+        rgba(7, 26, 20, 0.55) 0%,
+        rgba(7, 26, 20, 0.15) 22%,
+        rgba(7, 26, 20, 0.6) 45%,
+        rgba(7, 26, 20, 0.95) 72%,
+        var(--forest-deep) 100%
+      );
+    }
+
+    .page-hero-content {
+      padding-bottom: 2.25rem;
+    }
+
     .hero-actions {
       flex-direction: column;
       align-items: stretch;
+    }
+
+    .hero-wa {
+      align-self: center;
+    }
+
+    .page-hero-content {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hero-eyebrow {
+      align-self: flex-start;
     }
   }
 </style>

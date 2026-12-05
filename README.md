@@ -29,3 +29,10 @@ Per le email di prenotazione imposta in `.env`:
 - `/galleria` — Galleria fotografica con lightbox (foto e gruppi in `src/data/gallery.ts`, testi e alt in `src/i18n/copy.ts`)
 
 Le richieste da `/stanze#prenota` partono verso `POST /api/prenota` e vengono inviate con Resend.
+Il modulo contatti in home (`/#contatti`) invia a `POST /api/contatto`, con le stesse variabili Resend.
+
+## Contatti rapidi e conversioni
+
+- Numeri, email e WhatsApp sono in `src/data/contact.ts` (WhatsApp: `393333636303`).
+- Barra fissa in basso (WhatsApp · Chiama · Prenota), banda CTA a fine pagina, link WhatsApp nelle hero e nei form con messaggio precompilato.
+- Ogni CTA ha un attributo `data-cta`: al click viene inviato un evento `cta_click` a `dataLayer`/`gtag`, se presenti (Google Tag Manager / GA4).

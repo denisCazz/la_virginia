@@ -1,7 +1,23 @@
 ---
 import { useI18n } from '../i18n';
+import { contact, whatsappHref } from '../data/contact';
+import Icon from './ui/Icon.astro';
 
-const { t, href } = useI18n(Astro.currentLocale);
+const { lang, t, href } = useI18n(Astro.currentLocale);
+const messages = {
+  lang,
+  wa: contact.whatsapp,
+  sending: t.contact.sending,
+  submit: t.contact.submit,
+  thanks: t.contact.thanks,
+  error: t.contact.error,
+  contactNeeded: t.contact.contactNeeded,
+  name: t.contact.name,
+  subjects: { cena: t.contact.meal, soggiorno: t.contact.stay, info: t.contact.info },
+  day: t.contact.day,
+  people: t.contact.people,
+  greeting: t.cta.waGeneric,
+};
 ---
 
 <section class="contatti section" id="contatti">
@@ -15,41 +31,65 @@ const { t, href } = useI18n(Astro.currentLocale);
     </div>
 
     <div class="contatti-grid">
-      <form class="contact-form reveal" method="post" action="#" onsubmit="event.preventDefault(); this.classList.add('is-sent');">
+      <form class="contact-form reveal" id="contact-form" novalidate>
         <div class="form-row">
           <label for="nome">{t.contact.name}</label>
-          <input type="text" id="nome" name="nome" required autocomplete="name" />
+          <input type="text" id="nome" name="name" required autocomplete="name" />
         </div>
         <div class="form-row two">
           <div>
             <label for="email">{t.contact.email}</label>
-            <input type="email" id="email" name="email" required autocomplete="email" />
+            <input type="email" id="email" name="email" autocomplete="email" inputmode="email" />
           </div>
           <div>
             <label for="telefono">{t.contact.phone}</label>
-            <input type="tel" id="telefono" name="telefono" autocomplete="tel" />
+            <input type="tel" id="telefono" name="phone" autocomplete="tel" inputmode="tel" />
           </div>
         </div>
         <div class="form-row">
-          <label for="oggetto">{t.contact.subject}</label>
-          <select id="oggetto" name="oggetto" required>
-            <option value="">{t.contact.choose}</option>
-            <option value="info">{t.contact.info}</option>
-            <option value="soggiorno">{t.contact.stay}</option>
-            <option value="cena">{t.contact.meal}</option>
-          </select>
+          <span class="label">{t.contact.subject}</span>
+          <div class="chips" role="radiogroup" aria-label={t.contact.subject}>
+            <label class="chip"><input type="radio" name="subject" value="cena" checked /><span>{t.contact.meal}</span></label>
+            <label class="chip"><input type="radio" name="subject" value="soggiorno" /><span>{t.contact.stay}</span></label>
+            <label class="chip"><input type="radio" name="subject" value="info" /><span>{t.contact.info}</span></label>
+          </div>
+        </div>
+        <div class="form-row two">
+          <div>
+            <label for="giorno">{t.contact.day} <small>({t.contact.optional})</small></label>
+            <input type="date" id="giorno" name="date" />
+          </div>
+          <div>
+            <label for="persone">{t.contact.people} <small>({t.contact.optional})</small></label>
+            <input type="number" id="persone" name="people" min="1" max="60" inputmode="numeric" />
+          </div>
         </div>
         <div class="form-row">
           <label for="messaggio">{t.contact.message}</label>
-          <textarea id="messaggio" name="messaggio" rows="5" required></textarea>
+          <textarea id="messaggio" name="message" rows="4"></textarea>
         </div>
-        <button type="submit" class="btn btn-solid">{t.contact.submit}</button>
-        <p class="form-note" hidden>{t.contact.thanks}</p>
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div class="form-actions">
+          <button type="submit" class="btn btn-solid" id="contact-submit" data-cta="contact-form-submit">{t.contact.submit}</button>
+          <button type="button" class="btn btn-wa" id="contact-wa" data-cta="contact-form-whatsapp">
+            <Icon name="whatsapp" size={18} />{t.contact.waSend}
+          </button>
+        </div>
+        <p class="form-hint">{t.contact.waAlt}</p>
+        <p class="form-status" id="contact-status" role="status" aria-live="polite"></p>
       </form>
 
       <aside class="contatti-aside reveal reveal-delay-1">
         <div class="aside-block">
           <h3>{t.contact.asideTitle}</h3>
+          <div class="aside-quick">
+            <a class="aq aq-wa" href={whatsappHref(t.cta.waGeneric)} target="_blank" rel="noopener" data-cta="whatsapp-contact">
+              <Icon name="whatsapp" size={20} />{t.cta.whatsapp}
+            </a>
+            <a class="aq" href={contact.phoneHref} data-cta="call-contact">
+              <Icon name="phone" size={18} />{contact.phone}
+            </a>
+          </div>
           <address>
             via Valle Po, 70<br />
             12036 Revello (CN)<br />
@@ -72,6 +112,63 @@ const { t, href } = useI18n(Astro.currentLocale);
     </div>
   </div>
 </section>
+
+<script define:vars={{ messages }}>
+  const form = document.getElementById('contact-form');
+  const status = document.getElementById('contact-status');
+  const submit = document.getElementById('contact-submit');
+  const waBtn = document.getElementById('contact-wa');
+  const date = document.getElementById('giorno');
+  if (date) date.min = new Date().toISOString().slice(0, 10);
+  const requestId = crypto.randomUUID();
+
+  const read = () => Object.fromEntries(new FormData(form).entries());
+  const setStatus = (text, kind) => {
+    status.textContent = text;
+    status.className = 'form-status' + (kind ? ' is-' + kind : '');
+  };
+
+  waBtn?.addEventListener('click', () => {
+    const d = read();
+    const lines = [messages.greeting];
+    if (d.subject) lines.push('• ' + messages.subjects[d.subject]);
+    if (d.date) lines.push('• ' + messages.day + ': ' + new Date(d.date + 'T12:00').toLocaleDateString(messages.lang));
+    if (d.people) lines.push('• ' + messages.people + ': ' + d.people);
+    if (d.message) lines.push('', d.message);
+    if (d.name) lines.push('', '— ' + d.name);
+    window.open('https://wa.me/' + messages.wa + '?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+  });
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const d = read();
+    if (!form.reportValidity()) return;
+    if (!d.email && !d.phone) {
+      setStatus(messages.contactNeeded, 'error');
+      document.getElementById('telefono')?.focus();
+      return;
+    }
+    submit.disabled = true;
+    submit.textContent = messages.sending;
+    setStatus('', '');
+    try {
+      const res = await fetch('/api/contatto', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...d, lang: messages.lang, requestId }),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(payload.error || messages.error);
+      setStatus(messages.thanks, 'ok');
+      form.reset();
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : messages.error, 'error');
+    } finally {
+      submit.disabled = false;
+      submit.textContent = messages.submit;
+    }
+  });
+</script>
 
 <style>
   .contatti {
@@ -122,9 +219,16 @@ const { t, href } = useI18n(Astro.currentLocale);
     color: var(--forest-mid);
   }
 
+  .contatti-grid > *,
+  .form-row.two > div {
+    min-width: 0;
+  }
+
   input,
   select,
   textarea {
+    width: 100%;
+    min-width: 0;
     border: none;
     border-bottom: 1px solid rgba(20, 32, 27, 0.2);
     background: transparent;
@@ -146,18 +250,127 @@ const { t, href } = useI18n(Astro.currentLocale);
     min-height: 7rem;
   }
 
-  .contact-form :global(.btn) {
-    align-self: flex-start;
+  label small {
+    font-weight: 300;
+    color: var(--stone);
+    letter-spacing: 0;
+  }
+
+  .label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--forest-mid);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.2rem;
+  }
+
+  .chip input {
+    width: auto;
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .chip span {
+    display: inline-block;
+    padding: 0.55rem 1rem;
+    border: 1px solid rgba(20, 32, 27, 0.2);
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .chip input:checked + span {
+    background: var(--forest);
+    border-color: var(--forest);
+    color: var(--cream);
+  }
+
+  .chip input:focus-visible + span {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
     margin-top: 0.5rem;
   }
 
-  .form-note {
-    font-size: 0.85rem;
-    color: var(--moss);
+  .btn-wa {
+    background: #1f9e4f;
+    color: var(--white);
   }
 
-  .contact-form.is-sent .form-note {
-    display: block;
+  .btn-wa:hover {
+    background: #25b35a;
+  }
+
+  .form-hint {
+    font-size: 0.85rem;
+    color: var(--stone);
+  }
+
+  .form-status:empty {
+    display: none;
+  }
+
+  .form-status {
+    padding: 0.8rem 1rem;
+    font-size: 0.92rem;
+  }
+
+  .form-status.is-ok {
+    background: rgba(42, 107, 79, 0.12);
+    color: var(--forest);
+  }
+
+  .form-status.is-error {
+    background: rgba(196, 92, 38, 0.12);
+    color: #9a3f12;
+  }
+
+  .aside-quick {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .aq {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 3rem;
+    border: 1px solid rgba(20, 32, 27, 0.2);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--forest-deep);
+  }
+
+  .aq-wa {
+    background: #1f9e4f;
+    border-color: #1f9e4f;
+    color: var(--white);
   }
 
   .aside-block h3 {
@@ -208,6 +421,12 @@ const { t, href } = useI18n(Astro.currentLocale);
       grid-template-columns: 1fr;
     }
 
+    .form-actions {
+      flex-direction: column;
+    }
+  }
+
+  @media (max-width: 480px) {
     .form-row.two {
       grid-template-columns: 1fr;
     }

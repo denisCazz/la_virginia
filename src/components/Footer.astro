@@ -1,5 +1,6 @@
 ---
 import { useI18n } from '../i18n';
+import { contact, whatsappHref } from '../data/contact';
 
 const { t, href } = useI18n(Astro.currentLocale);
 ---
@@ -9,6 +10,12 @@ const { t, href } = useI18n(Astro.currentLocale);
     <div class="footer-brand">
       <p class="footer-name">Agriturismo la Virginia</p>
       <p class="footer-tag">{t.footer.tag}</p>
+      <address class="footer-contact">
+        {contact.address}<br />
+        <a href={contact.phoneHref} data-cta="call-footer">{contact.phone}</a> ·
+        <a href={whatsappHref(t.cta.waGeneric)} target="_blank" rel="noopener" data-cta="whatsapp-footer">WhatsApp {contact.mobile}</a><br />
+        <a href={`mailto:${contact.email}`} data-cta="email-footer">{contact.email}</a>
+      </address>
     </div>
     <nav class="footer-nav" aria-label={t.footer.navLabel}>
       <a href={href('/struttura')}>{t.nav.struttura}</a>
@@ -100,5 +107,18 @@ const { t, href } = useI18n(Astro.currentLocale);
   .footer-bottom a {
     font-size: inherit;
     border-bottom: 1px solid rgba(247, 243, 235, 0.35);
+  }
+  .footer-contact {
+    margin-top: 1rem;
+    font-style: normal;
+    font-size: 0.85rem;
+    font-weight: 300;
+    line-height: 1.8;
+    color: rgba(247, 243, 235, 0.72);
+  }
+
+  .footer-contact a {
+    color: var(--cream);
+    border-bottom: 1px solid rgba(247, 243, 235, 0.3);
   }
 </style>
