@@ -1,0 +1,421 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PageHero from '../components/PageHero.astro';
+import { useI18n } from '../i18n';
+import { productMeta } from '../data/products';
+
+const { t, href } = useI18n(Astro.currentLocale);
+const page = t.azienda;
+const notifyHref = `mailto:info@lavirginia.it?subject=${encodeURIComponent(page.shopNotifySubject)}`;
+---
+
+<BaseLayout title={t.meta.aziendaTitle} description={t.meta.aziendaDesc}>
+  <Header />
+  <main>
+    <PageHero
+      image="/images/orto-patate.jpg"
+      imageAlt={page.imageAlt}
+      brand={page.brand}
+      title={page.title}
+      lead={page.lead}
+      ctaHref="#prodotti"
+      ctaLabel={page.cta}
+      ctaSecondaryHref={href('/cucina')}
+      ctaSecondaryLabel={page.cta2}
+    />
+
+    <section class="section intro">
+      <div class="container intro-layout">
+        <div class="reveal">
+          <p class="section-label">{page.introLabel}</p>
+          <h2 class="section-title">{page.introTitle}</h2>
+          {page.intro.map((p) => <p class="body-text">{p}</p>)}
+        </div>
+        <ul class="stats reveal reveal-delay-1">
+          {
+            page.stats.map((s) => (
+              <li>
+                <strong>{s.value}</strong>
+                <span>{s.label}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="section crops">
+      <div class="container">
+        <div class="block-intro reveal">
+          <p class="section-label">{page.cropsLabel}</p>
+          <h2 class="section-title">{page.cropsTitle}</h2>
+        </div>
+        <div class="crop-grid">
+          {
+            page.crops.map((crop, i) => (
+              <article class={`crop-card reveal reveal-delay-${(i % 3) + 1}`}>
+                <div class="crop-image">
+                  <img src={crop.image} alt={crop.imageAlt} width="800" height="1000" loading="lazy" decoding="async" />
+                </div>
+                <h3>{crop.title}</h3>
+                <p>{crop.text}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="nature">
+      <img src="/images/farfalla-timo.jpg" alt={page.natureImageAlt} width="1200" height="1600" loading="lazy" decoding="async" />
+      <div class="nature-scrim"></div>
+      <div class="container nature-copy reveal">
+        <h2>{page.natureTitle}</h2>
+        <p>{page.nature}</p>
+      </div>
+    </section>
+
+    <section class="section handmade" id="prodotti">
+      <div class="container">
+        <div class="block-intro reveal">
+          <p class="section-label">{page.handmadeLabel}</p>
+          <h2 class="section-title">{page.handmadeTitle}</h2>
+          <p class="section-lead">{page.handmadeLead}</p>
+        </div>
+        <ul class="handmade-grid">
+          {
+            page.handmade.map((item, i) => (
+              <li class={`reveal reveal-delay-${(i % 3) + 1}`}>
+                <span class="badge">{page.handmadeBadge}</span>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="section amica">
+      <div class="container amica-layout">
+        <div class="amica-media reveal">
+          <img src="/images/chef-crostata.jpg" alt={page.amicaImageAlt} width="900" height="1600" loading="lazy" decoding="async" />
+        </div>
+        <div class="reveal reveal-delay-1">
+          <p class="section-label">{page.amicaLabel}</p>
+          <h2 class="section-title">{page.amicaTitle}</h2>
+          <p class="body-text">{page.amica}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shop" id="bottega">
+      <div class="container">
+        <div class="block-intro reveal">
+          <p class="section-label">{page.shopLabel}</p>
+          <h2 class="section-title">{page.shopTitle}</h2>
+          <p class="section-lead">{page.shopLead}</p>
+        </div>
+        <div class="product-grid">
+          {
+            productMeta.map((product, i) => (
+              <article class={`product-card reveal reveal-delay-${(i % 3) + 1}`} data-product={product.id}>
+                <div class="product-image">
+                  <img src={product.image} alt="" width="600" height="450" loading="lazy" decoding="async" />
+                  <span class="soon">{page.shopSoon}</span>
+                  {product.handmade ? <span class="badge badge-on-image">{page.handmadeBadge}</span> : null}
+                </div>
+                <h3>{page.products[product.id].name}</h3>
+                <p>{page.products[product.id].text}</p>
+              </article>
+            ))
+          }
+        </div>
+        <div class="cta-row reveal">
+          <a class="btn btn-accent" href={href('/#contatti')}>{page.shopCta}</a>
+          <a class="btn btn-solid" href={notifyHref}>{page.shopNotify}</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .body-text {
+    font-size: 1.05rem;
+    font-weight: 300;
+    line-height: 1.75;
+    margin: 1.15rem 0;
+  }
+
+  .block-intro {
+    margin-bottom: 2.5rem;
+    max-width: 44rem;
+  }
+
+  .intro-layout {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: center;
+  }
+
+  .stats {
+    list-style: none;
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .stats li {
+    border-left: 2px solid var(--accent);
+    padding-left: 1.25rem;
+  }
+
+  .stats strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 2.1rem;
+    font-weight: 500;
+    color: var(--forest-deep);
+    line-height: 1.1;
+  }
+
+  .stats span {
+    font-weight: 300;
+    color: var(--stone);
+  }
+
+  .crops {
+    background: var(--mist);
+  }
+
+  .crop-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  .crop-image {
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    margin-bottom: 1rem;
+  }
+
+  .crop-image img,
+  .product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease-out);
+  }
+
+  .crop-card:hover img,
+  .product-card:hover img {
+    transform: scale(1.05);
+  }
+
+  .crop-card h3,
+  .product-card h3,
+  .handmade-grid h3 {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 500;
+    color: var(--forest-deep);
+    margin-bottom: 0.35rem;
+  }
+
+  .crop-card p,
+  .product-card p {
+    font-weight: 300;
+    color: var(--stone);
+  }
+
+  .nature {
+    position: relative;
+    min-height: 70svh;
+    display: flex;
+    align-items: flex-end;
+    color: var(--cream);
+    overflow: hidden;
+  }
+
+  .nature > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 35%;
+  }
+
+  .nature-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(7, 26, 20, 0.05) 30%, rgba(7, 26, 20, 0.8) 100%);
+  }
+
+  .nature-copy {
+    position: relative;
+    padding-block: 3.5rem;
+    max-width: 40rem;
+    margin-left: max(1.25rem, calc((100vw - var(--container, 72rem)) / 2));
+  }
+
+  .nature-copy h2 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4.5vw, 3rem);
+    font-weight: 500;
+    line-height: 1.1;
+    margin-bottom: 0.6rem;
+  }
+
+  .nature-copy p {
+    font-weight: 300;
+    opacity: 0.85;
+  }
+
+  .handmade-grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+
+  .handmade-grid li {
+    background: var(--mist-soft);
+    border: 1px solid rgba(7, 26, 20, 0.08);
+    padding: 1.6rem 1.5rem;
+  }
+
+  .handmade-grid p {
+    font-weight: 300;
+    color: var(--stone);
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid currentColor;
+    padding: 0.2rem 0.55rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .amica {
+    background: var(--forest-deep);
+    color: var(--cream);
+  }
+
+  .amica-layout {
+    display: grid;
+    grid-template-columns: 0.8fr 1fr;
+    gap: clamp(2rem, 6vw, 4.5rem);
+    align-items: center;
+  }
+
+  .amica-media img {
+    width: 100%;
+    max-height: 38rem;
+    object-fit: cover;
+    object-position: center 30%;
+  }
+
+  .amica :global(.section-label) {
+    color: rgba(232, 239, 233, 0.55);
+  }
+
+  .amica :global(.section-title) {
+    color: var(--cream);
+  }
+
+  .amica .body-text {
+    color: rgba(247, 243, 235, 0.8);
+  }
+
+  .shop {
+    background: var(--mist);
+  }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(1.25rem, 3vw, 2rem);
+  }
+
+  .product-card {
+    background: var(--mist-soft);
+    padding-bottom: 1.25rem;
+  }
+
+  .product-card h3,
+  .product-card p {
+    padding-inline: 1.25rem;
+  }
+
+  .product-image {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    margin-bottom: 1rem;
+  }
+
+  .soon {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    background: var(--forest-deep);
+    color: var(--cream);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.65rem;
+  }
+
+  .badge-on-image {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    margin: 0;
+    background: var(--cream);
+    border-color: var(--cream);
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2.5rem;
+  }
+
+  @media (max-width: 900px) {
+    .intro-layout,
+    .amica-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .crop-grid,
+    .handmade-grid,
+    .product-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .crop-grid,
+    .handmade-grid,
+    .product-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .cta-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+</style>

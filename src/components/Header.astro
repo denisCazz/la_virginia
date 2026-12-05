@@ -9,7 +9,10 @@ const links = [
   { href: href('/struttura'), label: t.nav.struttura, match: '/struttura' },
   { href: href('/stanze'), label: t.nav.camere, match: '/stanze' },
   { href: href('/cucina'), label: t.nav.cucina, match: '/cucina' },
-  { href: href('/territorio'), label: t.nav.territorio, match: '/territorio' },
+  { href: href('/vini'), label: t.nav.vini, match: '/vini' },
+  { href: href('/azienda-agricola'), label: t.nav.azienda, match: '/azienda-agricola' },
+  { href: href('/galleria'), label: t.nav.galleriaShort, match: '/galleria' },
+  { href: href('/territorio'), label: t.nav.territorioShort, match: '/territorio' },
 ];
 
 const isHome = normalize(pathname) === normalize(href('/'));
@@ -128,11 +131,12 @@ function isActive(match: string) {
 
   .site-nav ul {
     display: flex;
-    gap: 1.5rem;
+    gap: 1.25rem;
     list-style: none;
   }
 
   .site-nav a {
+    white-space: nowrap;
     color: rgba(247, 243, 235, 0.82);
     font-size: 0.875rem;
     font-weight: 400;
@@ -201,7 +205,7 @@ function isActive(match: string) {
     transition: transform 0.3s var(--ease-out);
   }
 
-  @media (max-width: 960px) {
+  @media (max-width: 1180px) {
     .nav-toggle {
       display: flex;
       z-index: 110;

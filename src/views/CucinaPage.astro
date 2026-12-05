@@ -13,7 +13,7 @@ const page = t.cucina;
   <Header />
   <main>
     <PageHero
-      image="/images/galleria-2.jpg"
+      image="/images/sformato-pomodoro.jpg"
       imageAlt={page.imageAlt}
       brand={page.brand}
       title={page.title}
@@ -56,6 +56,20 @@ const page = t.cucina;
               </article>
             ))
           }
+        </div>
+      </div>
+    </section>
+
+    <section class="section chef">
+      <div class="container chef-layout">
+        <div class="chef-copy reveal">
+          <p class="section-label">{page.chefLabel}</p>
+          <h2 class="section-title">{page.chefTitle}</h2>
+          <p class="body-text">{page.chef}</p>
+          <a class="btn btn-solid" href={href('/azienda-agricola')}>{page.chefCta}</a>
+        </div>
+        <div class="chef-media reveal reveal-delay-1">
+          <img src="/images/chef-crostata.jpg" alt={page.chefImageAlt} width="900" height="1600" loading="lazy" />
         </div>
       </div>
     </section>
@@ -148,6 +162,20 @@ const page = t.cucina;
     color: var(--stone);
   }
 
+  .chef-layout {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: clamp(2rem, 6vw, 4.5rem);
+    align-items: center;
+  }
+
+  .chef-media img {
+    width: 100%;
+    max-height: 36rem;
+    object-fit: cover;
+    object-position: center 30%;
+  }
+
   .closing {
     background: var(--forest-deep);
     color: var(--cream);
@@ -183,6 +211,7 @@ const page = t.cucina;
 
   @media (max-width: 800px) {
     .dish-grid,
+    .chef-layout,
     .closing-layout {
       grid-template-columns: 1fr;
     }

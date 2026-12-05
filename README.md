@@ -24,7 +24,8 @@ Per le email di prenotazione imposta in `.env`:
 - `/stanze` — Camere e modulo prenotazione (`#prenota`)
 - `/cucina` — Piatti tipici
 - `/vini` — Crota e vini d’importazione
+- `/azienda-agricola` — Azienda agricola, prodotti artigianali e anteprima della bottega online (prodotti in `src/data/products.ts`)
 - `/territorio` — Itinerari
-- `/galleria` — Galleria fotografica
+- `/galleria` — Galleria fotografica con lightbox (foto e gruppi in `src/data/gallery.ts`, testi e alt in `src/i18n/copy.ts`)
 
 Le richieste da `/stanze#prenota` partono verso `POST /api/prenota` e vengono inviate con Resend.
