@@ -12,8 +12,7 @@ const { t, href } = useI18n(Astro.currentLocale);
       <p class="footer-tag">{t.footer.tag}</p>
       <address class="footer-contact">
         {contact.address}<br />
-        <a href={contact.phoneHref} data-cta="call-footer">{contact.phone}</a> ·
-        <a href={whatsappHref(t.cta.waGeneric)} target="_blank" rel="noopener" data-cta="whatsapp-footer">WhatsApp {contact.mobile}</a><br />
+        <a href={contact.phoneHref} data-cta="call-footer">{contact.phone}</a>{' · '}<a href={whatsappHref(t.cta.waGeneric)} target="_blank" rel="noopener" data-cta="whatsapp-footer">WhatsApp {contact.mobile}</a><br />
         <a href={`mailto:${contact.email}`} data-cta="email-footer">{contact.email}</a>
       </address>
     </div>

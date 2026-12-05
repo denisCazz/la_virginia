@@ -1,4 +1,5 @@
 ---
+import { srcset } from '../lib/img';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -14,12 +15,12 @@ const page = t.azienda;
 const notifyHref = `mailto:info@lavirginia.it?subject=${encodeURIComponent(page.shopNotifySubject)}`;
 ---
 
-<BaseLayout title={t.meta.aziendaTitle} description={t.meta.aziendaDesc}>
+<BaseLayout title={t.meta.aziendaTitle} description={t.meta.aziendaDesc} image="/images/orto-patate.jpg">
   <Header />
   <main>
     <PageHero
       waText={t.cta.waShop}
-      image="/images/orto-patate.jpg"
+      image="/images/orto-patate.webp"
       imageAlt={page.imageAlt}
       brand={page.brand}
       title={page.title}
@@ -61,7 +62,7 @@ const notifyHref = `mailto:info@lavirginia.it?subject=${encodeURIComponent(page.
             page.crops.map((crop, i) => (
               <article class={`crop-card reveal reveal-delay-${(i % 3) + 1}`}>
                 <div class="crop-image">
-                  <img src={crop.image} alt={crop.imageAlt} width="800" height="1000" loading="lazy" decoding="async" />
+                  <img src={crop.image} srcset={srcset(crop.image)} sizes="(max-width: 800px) 100vw, 40vw" alt={crop.imageAlt} width="800" height="1000" loading="lazy" decoding="async" />
                 </div>
                 <h3>{crop.title}</h3>
                 <p>{crop.text}</p>
@@ -73,7 +74,7 @@ const notifyHref = `mailto:info@lavirginia.it?subject=${encodeURIComponent(page.
     </section>
 
     <section class="nature">
-      <img src="/images/farfalla-timo.jpg" alt={page.natureImageAlt} width="1200" height="1600" loading="lazy" decoding="async" />
+      <img src="/images/farfalla-timo.webp" srcset={srcset("/images/farfalla-timo.webp")} sizes="(max-width: 800px) 100vw, 40vw" alt={page.natureImageAlt} width="1200" height="1600" loading="lazy" decoding="async" />
       <div class="nature-scrim"></div>
       <div class="container nature-copy reveal">
         <h2>{page.natureTitle}</h2>
@@ -105,7 +106,7 @@ const notifyHref = `mailto:info@lavirginia.it?subject=${encodeURIComponent(page.
     <section class="section amica">
       <div class="container amica-layout">
         <div class="amica-media reveal">
-          <img src="/images/chef-crostata.jpg" alt={page.amicaImageAlt} width="900" height="1600" loading="lazy" decoding="async" />
+          <img src="/images/chef-crostata.webp" srcset={srcset("/images/chef-crostata.webp")} sizes="(max-width: 800px) 100vw, 40vw" alt={page.amicaImageAlt} width="900" height="1600" loading="lazy" decoding="async" />
         </div>
         <div class="reveal reveal-delay-1">
           <p class="section-label">{page.amicaLabel}</p>
@@ -127,7 +128,7 @@ const notifyHref = `mailto:info@lavirginia.it?subject=${encodeURIComponent(page.
             productMeta.map((product, i) => (
               <article class={`product-card reveal reveal-delay-${(i % 3) + 1}`} data-product={product.id}>
                 <div class="product-image">
-                  <img src={product.image} alt="" width="600" height="450" loading="lazy" decoding="async" />
+                  <img src={product.image} srcset={srcset(product.image)} sizes="(max-width: 800px) 100vw, 40vw" alt="" width="600" height="450" loading="lazy" decoding="async" />
                   <span class="soon">{page.shopSoon}</span>
                   {product.handmade ? <span class="badge badge-on-image">{page.handmadeBadge}</span> : null}
                 </div>

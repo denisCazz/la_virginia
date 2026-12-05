@@ -1,10 +1,12 @@
 ---
+import { srcset } from '../lib/img';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CtaBand from '../components/CtaBand.astro';
 import PageHero from '../components/PageHero.astro';
 import BookingForm from '../components/BookingForm.astro';
+import Reviews from '../components/Reviews.astro';
 import { roomMeta } from '../data/rooms';
 import { useI18n } from '../i18n';
 
@@ -16,12 +18,13 @@ const rooms = roomMeta.map((room) => ({
 }));
 ---
 
-<BaseLayout title={t.meta.stanzeTitle} description={t.meta.stanzeDesc}>
+<BaseLayout title={t.meta.stanzeTitle} description={t.meta.stanzeDesc} image="/images/galleria-3.jpg">
   <Header />
   <main>
     <PageHero
+      badge={t.cta.priceRooms}
       waText={t.cta.waRoom}
-      image="/images/galleria-3.jpg"
+      image="/images/galleria-3.webp"
       imageAlt={page.imageAlt}
       brand={page.brand}
       title={page.title}
@@ -52,7 +55,7 @@ const rooms = roomMeta.map((room) => ({
             rooms.map((room, i) => (
               <article class={`room-card reveal reveal-delay-${(i % 3) + 1}`}>
                 <div class="room-image">
-                  <img src={room.image} alt={room.imageAlt} width="800" height="560" loading="lazy" />
+                  <img src={room.image} srcset={srcset(room.image)} sizes="(max-width: 800px) 100vw, 40vw" alt={room.imageAlt} width="800" height="560" loading="lazy" />
                 </div>
                 <p class="room-beds">{room.beds}</p>
                 <h3>{room.name}</h3>
@@ -87,6 +90,7 @@ const rooms = roomMeta.map((room) => ({
       </div>
     </section>
 
+    <Reviews />
     <BookingForm />
   </main>
   <CtaBand context="stanze" waText={t.cta.waRoom} />

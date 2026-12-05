@@ -97,6 +97,9 @@ const messages = {
             Tel. <a href="tel:+390175259026">0175 259026</a><br />
             Cell. <a href="tel:+393333636303">333 3636303</a>
           </address>
+          <a class="directions" href={contact.mapsHref} target="_blank" rel="noopener" data-cta="directions-contact">
+            <Icon name="pin" size={18} />{t.cta.findUs}
+          </a>
           <p class="piva">{t.footer.vat}</p>
         </div>
         <div class="map-wrap">
@@ -395,6 +398,16 @@ const messages = {
 
   address a:hover {
     border-bottom-color: currentColor;
+  }
+
+  .directions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.9rem;
+    font-weight: 500;
+    color: var(--forest);
+    border-bottom: 1px solid currentColor;
   }
 
   .piva {

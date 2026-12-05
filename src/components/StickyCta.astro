@@ -10,7 +10,7 @@ const { t, href } = useI18n(Astro.currentLocale);
   <div class="sticky-inner">
     <p class="sticky-copy">
       <span class="sticky-kicker">{t.sticky.kicker}</span>
-      <span class="sticky-place">{t.cta.bandNote}</span>
+      <span class="sticky-place" data-tonight={t.cta.openTonight} data-sunday={t.cta.openSunday}>{t.cta.bandNote}</span>
     </p>
     <div class="sticky-actions">
       <a class="s-btn s-wa" href={whatsappHref(t.cta.waGeneric)} target="_blank" rel="noopener" data-cta="whatsapp-sticky">
@@ -25,6 +25,11 @@ const { t, href } = useI18n(Astro.currentLocale);
     </div>
   </div>
 </aside>
+
+<script>
+  const el = document.querySelector<HTMLElement>('.sticky-place');
+  if (el) el.textContent = (new Date().getDay() === 0 ? el.dataset.sunday : el.dataset.tonight) ?? el.textContent;
+</script>
 
 <style>
   .sticky-cta {

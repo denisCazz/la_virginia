@@ -2,7 +2,7 @@ export const imports = [
   {
     region: 'Francia',
     title: 'Borgogna, Rodano, Loira',
-    image: '/images/vino-francia.jpg',
+    image: '/images/vino-francia.webp',
     imageAlt: 'Bottiglie di vini francesi in cantina',
     text: 'Pinot noir sottili, syrah del nord e chenins che tengono il passo dei primi di pasta e del vitello.',
     bottles: [
@@ -14,7 +14,7 @@ export const imports = [
   {
     region: 'Spagna',
     title: 'Rioja, Ribera, Priorat',
-    image: '/images/vino-spagna.jpg',
+    image: '/images/vino-spagna.webp',
     imageAlt: 'Calice di vino rosso spagnolo su tavolo rustico',
     text: 'Tempranillo e garnacha per le carni di forno e per chi vuole un sorso più caldo, da camino.',
     bottles: [
@@ -26,7 +26,7 @@ export const imports = [
   {
     region: 'Portogallo',
     title: 'Douro, Dão, Vinho Verde',
-    image: '/images/vino-portogallo.jpg',
+    image: '/images/vino-portogallo.webp',
     imageAlt: 'Vini portoghesi e luce calda in cantina',
     text: 'Dal verde atlantico ai rossi di scisto: una piccola flotta iberica che sorprende gli ospiti della valle.',
     bottles: [

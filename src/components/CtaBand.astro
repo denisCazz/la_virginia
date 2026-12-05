@@ -29,9 +29,14 @@ const { waText = t.cta.waGeneric, context = 'page' } = Astro.props;
         <Icon name="phone" size={20} />
         <span><strong>{t.cta.callLong}</strong><small>{contact.phone}</small></span>
       </a>
-      <a class="band-link" href={href('/stanze#prenota')} data-cta={`book-band-${context}`}>
-        {t.cta.bookRoom} <Icon name="arrow" size={16} />
-      </a>
+      <div class="band-links">
+        <a class="band-link" href={href('/stanze#prenota')} data-cta={`book-band-${context}`}>
+          {t.cta.bookRoom} <Icon name="arrow" size={16} />
+        </a>
+        <a class="band-link" href={contact.mapsHref} target="_blank" rel="noopener" data-cta={`directions-band-${context}`}>
+          <Icon name="pin" size={16} /> {t.cta.findUs}
+        </a>
+      </div>
     </div>
   </div>
 </section>
@@ -122,6 +127,13 @@ const { waText = t.cta.waGeneric, context = 'page' } = Astro.props;
 
   .band-call:hover {
     background: rgba(247, 243, 235, 0.06);
+  }
+
+  .band-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    margin-top: 0.25rem;
   }
 
   .band-link {

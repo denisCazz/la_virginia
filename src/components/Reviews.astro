@@ -1,0 +1,103 @@
+---
+import { useI18n } from '../i18n';
+import { reviews, reviewSummary, reviewsUrl } from '../data/reviews';
+
+const { t } = useI18n(Astro.currentLocale);
+const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
+---
+
+{
+  reviews.length > 0 && (
+    <section class="reviews section" aria-labelledby="reviews-title">
+      <div class="container">
+        <div class="reviews-head reveal">
+          <p class="section-label">{t.cta.reviewsLabel}</p>
+          <h2 class="section-title" id="reviews-title">{t.cta.reviewsTitle}</h2>
+          {reviewSummary && (
+            <p class="summary">
+              <span class="stars" aria-hidden="true">{stars(reviewSummary.rating)}</span>
+              <strong>{reviewSummary.rating.toLocaleString(Astro.currentLocale ?? 'it')}</strong> / 5 · {reviewSummary.count} · {reviewSummary.source}
+            </p>
+          )}
+        </div>
+        <div class="review-grid">
+          {reviews.slice(0, 3).map((r, i) => (
+            <figure class={`review reveal reveal-delay-${i + 1}`}>
+              {r.rating && <p class="stars" aria-label={`${r.rating}/5`}>{stars(r.rating)}</p>}
+              <blockquote>“{r.text}”</blockquote>
+              <figcaption>
+                {r.author} · <span>{r.source}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        {reviewsUrl && (
+          <a class="more" href={reviewsUrl} target="_blank" rel="noopener">
+            {t.cta.reviewsMore}
+          </a>
+        )}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .reviews {
+    background: var(--cream);
+  }
+
+  .reviews-head {
+    margin-bottom: 2.25rem;
+  }
+
+  .summary {
+    margin-top: 0.75rem;
+    color: var(--stone);
+  }
+
+  .stars {
+    color: #d9922e;
+    letter-spacing: 0.1em;
+  }
+
+  .review-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+
+  .review {
+    background: var(--white);
+    padding: 1.6rem;
+    box-shadow: 0 10px 30px rgba(7, 26, 20, 0.06);
+  }
+
+  .review blockquote {
+    margin: 0.6rem 0 1rem;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    line-height: 1.35;
+    color: var(--forest-deep);
+  }
+
+  .review figcaption {
+    font-size: 0.85rem;
+    color: var(--stone);
+  }
+
+  .more {
+    display: inline-block;
+    margin-top: 1.75rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border-bottom: 1px solid currentColor;
+  }
+
+  @media (max-width: 860px) {
+    .review-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

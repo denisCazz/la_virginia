@@ -7,7 +7,7 @@ export const contact = {
   whatsapp: '393333636303',
   email: 'info@lavirginia.it',
   address: 'via Valle Po, 70 · 12036 Revello (CN)',
-  mapsHref: 'https://maps.google.com/?q=Agriturismo+la+Virginia+Revello',
+  mapsHref: 'https://www.google.com/maps/dir/?api=1&destination=Agriturismo+la+Virginia,+via+Valle+Po+70,+Revello+CN',
 };
 
 export function whatsappHref(text?: string) {

@@ -7,15 +7,85 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description?: string;
+  /** Immagine per anteprima social (Open Graph). */
+  image?: string;
 }
 
 const { lang, t } = useI18n(Astro.currentLocale);
-const restPath = Astro.url.pathname.replace(new RegExp(`^/${lang}(?=/|$)`), '') || '/';
+const cleanPath = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const restPath = cleanPath.replace(new RegExp(`^/${lang}(?=/|$)`), '') || '/';
 
 const {
   title = t.meta.homeTitle,
   description = t.meta.homeDesc,
+  image = '/images/hero.jpg',
 } = Astro.props;
+
+const site = Astro.site ?? new URL(Astro.url.origin);
+const canonical = new URL(cleanPath, site).href;
+// I crawler dei social leggono meglio i JPG: usiamo la versione .jpg dell'immagine.
+const ogImage = new URL(image.replace(/(-800)?\.webp$/, '.jpg'), site).href;
+const ogLocale = { it: 'it_IT', en: 'en_GB', fr: 'fr_FR' }[lang];
+
+const gaId = import.meta.env.PUBLIC_GA_ID;
+const plausibleDomain = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN;
+
+const address = {
+  '@type': 'PostalAddress',
+  streetAddress: 'via Valle Po, 70',
+  addressLocality: 'Revello',
+  postalCode: '12036',
+  addressRegion: 'CN',
+  addressCountry: 'IT',
+};
+const geo = { '@type': 'GeoCoordinates', latitude: 44.6409, longitude: 7.3631 };
+const base = new URL('/', site).href;
+const sameAs = [
+  'https://www.facebook.com/agriturismolavirginia',
+  'https://www.youtube.com/channel/UCi5Nx6TSRJlWVC0ZcOGWEEg',
+];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': ['LodgingBusiness', 'BedAndBreakfast'],
+      '@id': `${base}#lodging`,
+      name: 'Agriturismo la Virginia',
+      description: t.meta.homeDesc,
+      url: base,
+      image: new URL('/images/hero.jpg', site).href,
+      telephone: '+39 0175 259026',
+      email: 'info@lavirginia.it',
+      address,
+      geo,
+      priceRange: '€€',
+      checkinTime: '14:00',
+      checkoutTime: '11:00',
+      numberOfRooms: 7,
+      amenityFeature: [
+        { '@type': 'LocationFeatureSpecification', name: 'Parcheggio privato gratuito', value: true },
+        { '@type': 'LocationFeatureSpecification', name: 'Aria condizionata', value: true },
+        { '@type': 'LocationFeatureSpecification', name: 'Internet', value: true },
+        { '@type': 'LocationFeatureSpecification', name: 'Colazione a buffet', value: true },
+      ],
+      sameAs,
+    },
+    {
+      '@type': 'Restaurant',
+      '@id': `${base}#restaurant`,
+      name: 'Ristorante Agriturismo la Virginia',
+      url: new URL(localePath(lang, '/cucina'), site).href,
+      image: new URL('/images/sformato-pomodoro.jpg', site).href,
+      telephone: '+39 0175 259026',
+      address,
+      geo,
+      servesCuisine: ['Piemontese', 'Cucina contadina'],
+      priceRange: '€€',
+      acceptsReservations: true,
+      sameAs,
+    },
+  ],
+};
 ---
 
 <!doctype html>
@@ -39,6 +109,46 @@ const {
     }
     <link rel="alternate" hreflang="x-default" href={new URL(getRelativeLocaleUrl('it', restPath === '/' ? '' : restPath.replace(/^\//, '')), Astro.url).href} />
     <title>{title}</title>
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#071a14" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Agriturismo la Virginia" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Outfit:wght@300;400;500;600&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <noscript>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Outfit:wght@300;400;500;600&display=swap" />
+    </noscript>
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {plausibleDomain && <script defer data-domain={plausibleDomain} src="https://plausible.io/js/script.js" />}
+    {
+      gaId && (
+        <>
+          <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} />
+          <script is:inline define:vars={{ gaId }}>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            window.gtag = gtag;
+            // Consent Mode: niente cookie finché non c'è un banner di consenso.
+            gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+            gtag('js', new Date());
+            gtag('config', gaId);
+          </script>
+        </>
+      )
+    }
   </head>
   <body>
     <slot />
@@ -64,6 +174,8 @@ const {
         const w = window as unknown as { dataLayer?: unknown[]; gtag?: (...a: unknown[]) => void };
         w.dataLayer?.push({ event: 'cta_click', cta: el.dataset.cta });
         w.gtag?.('event', 'cta_click', { cta: el.dataset.cta });
+        const p = (window as unknown as { plausible?: (e: string, o: unknown) => void }).plausible;
+        p?.('CTA', { props: { cta: el.dataset.cta } });
       });
     </script>
   </body>

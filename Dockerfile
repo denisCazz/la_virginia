@@ -6,6 +6,10 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
+# Statistiche facoltative, incorporate nelle pagine in fase di build
+ARG PUBLIC_GA_ID
+ARG PUBLIC_PLAUSIBLE_DOMAIN
+ENV PUBLIC_GA_ID=$PUBLIC_GA_ID PUBLIC_PLAUSIBLE_DOMAIN=$PUBLIC_PLAUSIBLE_DOMAIN
 RUN npm run build
 
 # Run Node standalone server (static pages + /api/prenota)

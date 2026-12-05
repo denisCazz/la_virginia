@@ -36,3 +36,11 @@ Il modulo contatti in home (`/#contatti`) invia a `POST /api/contatto`, con le s
 - Numeri, email e WhatsApp sono in `src/data/contact.ts` (WhatsApp: `393333636303`).
 - Barra fissa in basso (WhatsApp · Chiama · Prenota), banda CTA a fine pagina, link WhatsApp nelle hero e nei form con messaggio precompilato.
 - Ogni CTA ha un attributo `data-cta`: al click viene inviato un evento `cta_click` a `dataLayer`/`gtag`, se presenti (Google Tag Manager / GA4).
+
+## SEO, statistiche e recensioni
+
+- `site` in `astro.config.mjs` è `https://www.lavirginia.it`: usato per canonical, Open Graph, dati strutturati e `/sitemap.xml`.
+- Dati strutturati schema.org (`LodgingBusiness` + `Restaurant`) in `src/layouts/BaseLayout.astro`.
+- Statistiche: imposta `PUBLIC_PLAUSIBLE_DOMAIN` e/o `PUBLIC_GA_ID` **in fase di build** (nel Dockerfile sono `ARG`). GA4 parte in Consent Mode senza cookie.
+- Recensioni: aggiungi testi reali in `src/data/reviews.ts`; la sezione compare in home e in `/stanze` solo se la lista non è vuota.
+- Immagini: ogni foto in `public/images` ha la versione `.webp` e `-800.webp` (mobile); i `.jpg` restano per le anteprime social.
