@@ -1,0 +1,140 @@
+---
+import { useI18n } from '../i18n';
+import { photos, type PhotoId } from '../data/gallery';
+
+const { t, href } = useI18n(Astro.currentLocale);
+
+// Solo foto della Virginia: orto, tavola, sale, animali.
+const ids: PhotoId[] = [
+  'sala-tulipani',
+  'burrata-piselli',
+  'orto-patate',
+  'oca-pulcino',
+  'sformato-pomodoro',
+  'pomodori',
+  'sala-camino',
+  'chef-crostata',
+  'mirtilli',
+  'galli-galline',
+  'tartare',
+  'farfalla-timo',
+];
+const items = ids.map((id) => ({ ...photos[id], alt: t.galleria.photos[id] }));
+---
+
+<section class="strip" aria-labelledby="strip-title">
+  <div class="container strip-head">
+    <div>
+      <p class="section-label">{t.galleria.label}</p>
+      <h2 class="section-title" id="strip-title">{t.galleria.title}</h2>
+    </div>
+    <a class="strip-link" href={href('/galleria')}>{t.nav.galleria} →</a>
+  </div>
+
+  <div class="strip-viewport">
+    <ul class="strip-track">
+      {
+        [...items, ...items].map((p, i) => (
+          <li aria-hidden={i >= items.length ? 'true' : undefined}>
+            <a href={href('/galleria')} tabindex={i >= items.length ? -1 : undefined}>
+              <img
+                src={p.src.replace(/\.webp$/, '-800.webp')}
+                alt={i >= items.length ? '' : p.alt}
+                width={p.w}
+                height={p.h}
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .strip {
+    padding-block: clamp(3.5rem, 8vw, 5.5rem);
+    background: var(--mist-soft);
+    overflow: hidden;
+  }
+
+  .strip-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .strip-link {
+    flex-shrink: 0;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border-bottom: 1px solid currentColor;
+  }
+
+  .strip-viewport {
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+
+  .strip-track {
+    list-style: none;
+    display: flex;
+    gap: 1rem;
+    width: max-content;
+    animation: strip 70s linear infinite;
+  }
+
+  .strip-viewport:hover .strip-track,
+  .strip-viewport:focus-within .strip-track {
+    animation-play-state: paused;
+  }
+
+  .strip-track li {
+    flex-shrink: 0;
+  }
+
+  .strip-track img {
+    height: clamp(14rem, 32vw, 22rem);
+    width: auto;
+    object-fit: cover;
+    transition: transform 0.6s var(--ease-out);
+  }
+
+  .strip-track a {
+    display: block;
+    overflow: hidden;
+  }
+
+  .strip-track a:hover img {
+    transform: scale(1.04);
+  }
+
+  @keyframes strip {
+    from { transform: translateX(0); }
+    to { transform: translateX(calc(-50% - 0.5rem)); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .strip-viewport {
+      overflow-x: auto;
+      mask-image: none;
+    }
+
+    .strip-track {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .strip-head {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>
