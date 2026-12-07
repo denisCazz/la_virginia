@@ -3,7 +3,6 @@ import { srcset } from '../lib/img';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import CtaBand from '../components/CtaBand.astro';
 import PageHero from '../components/PageHero.astro';
 import BookingForm from '../components/BookingForm.astro';
 import Reviews from '../components/Reviews.astro';
@@ -23,7 +22,6 @@ const rooms = roomMeta.map((room) => ({
   <main>
     <PageHero
       badge={t.cta.priceRooms}
-      waText={t.cta.waRoom}
       image="/images/galleria-3.webp"
       imageAlt={page.imageAlt}
       brand={page.brand}
@@ -31,8 +29,6 @@ const rooms = roomMeta.map((room) => ({
       lead={page.lead}
       ctaHref="#prenota"
       ctaLabel={page.cta}
-      ctaSecondaryHref="tel:+390175259026"
-      ctaSecondaryLabel={page.call}
     />
 
     <section class="section intro">
@@ -60,7 +56,7 @@ const rooms = roomMeta.map((room) => ({
                 <p class="room-beds">{room.beds}</p>
                 <h3>{room.name}</h3>
                 <p>{room.text}</p>
-                <a class="btn btn-solid" href={`${href('/stanze')}?camera=${room.id}#prenota`}>
+                <a class="room-pick" href={`${href('/stanze')}?camera=${room.id}#prenota`}>
                   {page.requestRoom}
                 </a>
               </article>
@@ -86,14 +82,12 @@ const rooms = roomMeta.map((room) => ({
           }
         </div>
         <p class="rate-note">{page.ratesNote}</p>
-        <a class="btn btn-accent" href="#prenota">{page.goBook}</a>
       </div>
     </section>
 
     <Reviews />
     <BookingForm />
   </main>
-  <CtaBand context="stanze" waText={t.cta.waRoom} />
   <Footer />
 </BaseLayout>
 
@@ -133,6 +127,16 @@ const rooms = roomMeta.map((room) => ({
     width: 0.5rem;
     height: 0.5rem;
     background: var(--accent);
+  }
+
+  .room-pick {
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 0.1rem;
   }
 
   .rooms {

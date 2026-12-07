@@ -1,8 +1,5 @@
 ---
 import { srcset } from '../lib/img';
-import { useI18n } from '../i18n';
-import { whatsappHref } from '../data/contact';
-import Icon from './ui/Icon.astro';
 
 interface Props {
   image: string;
@@ -14,14 +11,11 @@ interface Props {
   ctaLabel?: string;
   ctaSecondaryHref?: string;
   ctaSecondaryLabel?: string;
-  /** Messaggio WhatsApp precompilato: se presente mostra il link rapido. */
-  waText?: string;
   imagePosition?: string;
   /** Riga in evidenza (es. prezzo) sotto il testo. */
   badge?: string;
 }
 
-const { t } = useI18n(Astro.currentLocale);
 const {
   image,
   imageAlt,
@@ -32,7 +26,6 @@ const {
   ctaLabel,
   ctaSecondaryHref,
   ctaSecondaryLabel,
-  waText = t.cta.waGeneric,
   imagePosition = 'center 45%',
   badge,
 } = Astro.props;
@@ -64,10 +57,6 @@ const {
         </div>
       ) : null
     }
-    <a class="hero-wa" href={whatsappHref(waText)} target="_blank" rel="noopener" data-cta="whatsapp-hero">
-      <Icon name="whatsapp" size={18} />
-      {t.cta.whatsappLong}
-    </a>
   </div>
 </section>
 
@@ -175,21 +164,7 @@ const {
     backdrop-filter: blur(6px);
   }
 
-  .hero-wa {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-top: 1.15rem;
-    font-size: 0.92rem;
-    font-weight: 500;
-    color: var(--cream);
-    border-bottom: 1px solid rgba(247, 243, 235, 0.4);
-    padding-bottom: 0.15rem;
-  }
 
-  .hero-wa :global(svg) {
-    color: #4ade80;
-  }
 
   @media (max-width: 760px) {
     .page-hero {
@@ -216,9 +191,6 @@ const {
       align-items: stretch;
     }
 
-    .hero-wa {
-      align-self: center;
-    }
 
     .page-hero-content {
       display: flex;

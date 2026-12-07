@@ -97,12 +97,13 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const checkIn = parseDate(checkInRaw);
   const checkOut = parseDate(checkOutRaw);
   const room = roomMeta.find((item) => item.id === roomId);
-  const roomName = room ? copy.it.stanze.rooms[room.id].name : '';
+  const roomName = room ? copy.it.stanze.rooms[room.id].name : 'Nessuna preferenza';
 
   if (guestName.length < 2) return json({ error: 'Indica nome e cognome.' }, 400);
   if (!EMAIL_RE.test(email)) return json({ error: 'Indica un’email valida.' }, 400);
-  if (!roomIds.includes(roomId as RoomId) || !room) {
-    return json({ error: 'Scegli una camera.' }, 400);
+  // Room is optional: guests often don't know which one they want.
+  if (roomId && !roomIds.includes(roomId as RoomId)) {
+    return json({ error: 'Camera non valida.' }, 400);
   }
   if (!checkIn || !checkOut) return json({ error: 'Indica le date di soggiorno.' }, 400);
 
@@ -155,7 +156,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       from,
       to: [to],
       replyTo: email,
-      subject: `Prenotazione: ${roomName} · ${guestName}`,
+      subject: `Richiesta disponibilità: ${roomName} · ${guestName}`,
       react: createElement(BookingStaffEmail, staffProps),
     },
     { idempotencyKey: `booking/${requestId}` }

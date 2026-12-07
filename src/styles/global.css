@@ -17,6 +17,7 @@
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --header-h: 4.5rem;
+  --sticky-h: 4.25rem;
 }
 
 *,
@@ -39,7 +40,13 @@ body {
   background: var(--mist-soft);
   line-height: 1.6;
   overflow-x: hidden;
-  padding-bottom: 4.25rem;
+  padding-bottom: var(--sticky-h);
+}
+
+@media (min-width: 1101px) {
+  :root {
+    --sticky-h: 0rem;
+  }
 }
 
 img {

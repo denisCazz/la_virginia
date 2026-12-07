@@ -4,8 +4,12 @@ import { contact, whatsappHref } from '../data/contact';
 import Icon from './ui/Icon.astro';
 
 const { t, href } = useI18n(Astro.currentLocale);
+
+// On the rooms page the booking form is already there: no second "Prenota" bar.
+const onRoomsPage = /\/stanze\/?$/.test(Astro.url.pathname);
 ---
 
+{!onRoomsPage && (
 <aside class="sticky-cta" aria-label={t.cta.quick}>
   <div class="sticky-inner">
     <p class="sticky-copy">
@@ -25,6 +29,7 @@ const { t, href } = useI18n(Astro.currentLocale);
     </div>
   </div>
 </aside>
+)}
 
 <script>
   const el = document.querySelector<HTMLElement>('.sticky-place');
@@ -32,6 +37,13 @@ const { t, href } = useI18n(Astro.currentLocale);
 </script>
 
 <style>
+  /* Below 1100px only: on desktop the header already shows Prenota and WhatsApp. */
+  @media (min-width: 1101px) {
+    .sticky-cta {
+      display: none;
+    }
+  }
+
   .sticky-cta {
     position: fixed;
     inset: auto 0 0;

@@ -19,7 +19,6 @@ const notifyHref = `mailto:info@lavirginia.it?subject=${encodeURIComponent(page.
   <Header />
   <main>
     <PageHero
-      waText={t.cta.waShop}
       image="/images/orto-patate.webp"
       imageAlt={page.imageAlt}
       brand={page.brand}
@@ -27,8 +26,6 @@ const notifyHref = `mailto:info@lavirginia.it?subject=${encodeURIComponent(page.
       lead={page.lead}
       ctaHref="#prodotti"
       ctaLabel={page.cta}
-      ctaSecondaryHref={href('/cucina')}
-      ctaSecondaryLabel={page.cta2}
     />
 
     <section class="section intro">

@@ -15,6 +15,8 @@ const messages = {
   success: t.booking.success,
   error: t.booking.error,
   errorFallback: t.booking.errorFallback,
+  nightOne: t.booking.nightOne,
+  nightMany: t.booking.nightMany,
   lang,
   wa: contact.whatsapp,
   waIntro: t.cta.waRoom.split('.')[0] + '.',
@@ -28,75 +30,92 @@ const messages = {
       <p class="section-label">{t.booking.label}</p>
       <h2 class="section-title">{t.booking.title}</h2>
       <p class="section-lead">{t.booking.lead}</p>
-      <ul class="booking-points">
+      <ol class="booking-steps">
         {t.booking.points.map((item) => <li>{item}</li>)}
-      </ul>
-      <a class="booking-call" href="tel:+390175259026">{t.booking.call}</a>
+      </ol>
+      <p class="booking-info">{t.booking.info}</p>
+      <a class="booking-call" href={contact.phoneHref}>{t.booking.call}</a>
     </div>
 
-    <form class="booking-form reveal reveal-delay-1" id="booking-form" novalidate>
-      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <div class="booking-panel reveal reveal-delay-1">
+      <form class="booking-form" id="booking-form" novalidate>
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
-      <div class="form-row">
-        <label for="room">{t.booking.room}</label>
-        <select id="room" name="room" required>
-          <option value="">{t.booking.chooseRoom}</option>
-          {rooms.map((room) => <option value={room.id}>{room.name}</option>)}
-        </select>
-      </div>
+        <fieldset>
+          <legend>{t.booking.stepWhen}</legend>
 
-      <div class="form-row two">
-        <div>
-          <label for="checkIn">{t.booking.checkIn}</label>
-          <input id="checkIn" name="checkIn" type="date" required />
-        </div>
-        <div>
-          <label for="checkOut">{t.booking.checkOut}</label>
-          <input id="checkOut" name="checkOut" type="date" required />
-        </div>
-      </div>
+          <div class="form-row two">
+            <div>
+              <label for="checkIn">{t.booking.checkIn}</label>
+              <input id="checkIn" name="checkIn" type="date" required />
+            </div>
+            <div>
+              <label for="checkOut">{t.booking.checkOut}</label>
+              <input id="checkOut" name="checkOut" type="date" required />
+            </div>
+          </div>
+          <p class="nights" id="booking-nights" aria-live="polite"></p>
 
-      <div class="form-row">
-        <label for="guests">{t.booking.guests}</label>
-        <select id="guests" name="guests" required>
-          {[1, 2, 3, 4, 5, 6].map((n) => (
-            <option value={String(n)} selected={n === 2}>
-              {n} {n === 1 ? t.booking.guestOne : t.booking.guestMany}
-            </option>
-          ))}
-        </select>
-      </div>
+          <div class="form-row two">
+            <div>
+              <label for="guests">{t.booking.guests}</label>
+              <select id="guests" name="guests" required>
+                {[1, 2, 3, 4, 5, 6].map((n) => (
+                  <option value={String(n)} selected={n === 2}>
+                    {n} {n === 1 ? t.booking.guestOne : t.booking.guestMany}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label for="room">{t.booking.room}</label>
+              <select id="room" name="room">
+                <option value="">{t.booking.chooseRoom}</option>
+                {rooms.map((room) => <option value={room.id}>{room.name}</option>)}
+              </select>
+            </div>
+          </div>
+        </fieldset>
 
-      <div class="form-row">
-        <label for="guestName">{t.booking.name}</label>
-        <input id="guestName" name="guestName" type="text" required autocomplete="name" maxlength="80" />
-      </div>
+        <fieldset>
+          <legend>{t.booking.stepYou}</legend>
 
-      <div class="form-row two">
-        <div>
-          <label for="email">{t.booking.email}</label>
-          <input id="email" name="email" type="email" required autocomplete="email" />
-        </div>
-        <div>
-          <label for="phone">{t.booking.phone}</label>
-          <input id="phone" name="phone" type="tel" autocomplete="tel" />
-        </div>
-      </div>
+          <div class="form-row">
+            <label for="guestName">{t.booking.name}</label>
+            <input id="guestName" name="guestName" type="text" required autocomplete="name" maxlength="80" />
+          </div>
 
-      <div class="form-row">
-        <label for="message">{t.booking.notes}</label>
-        <textarea id="message" name="message" rows="4" maxlength="2000" placeholder={t.booking.notesPh}></textarea>
-      </div>
+          <div class="form-row two">
+            <div>
+              <label for="email">{t.booking.email}</label>
+              <input id="email" name="email" type="email" required autocomplete="email" />
+            </div>
+            <div>
+              <label for="phone">{t.booking.phone}</label>
+              <input id="phone" name="phone" type="tel" autocomplete="tel" />
+            </div>
+          </div>
 
-      <div class="booking-actions">
+          <div class="form-row">
+            <label for="message">{t.booking.notes}</label>
+            <textarea id="message" name="message" rows="3" maxlength="2000" placeholder={t.booking.notesPh}></textarea>
+          </div>
+        </fieldset>
+
         <button class="btn btn-accent" type="submit" id="booking-submit" data-cta="booking-submit">{t.booking.submit}</button>
-        <button class="btn btn-wa" type="button" id="booking-wa" data-cta="booking-whatsapp">
-          <Icon name="whatsapp" size={18} />{t.contact.waSend}
+        <p class="form-status" id="booking-status" role="status" aria-live="polite"></p>
+        <button class="wa-link" type="button" id="booking-wa" data-cta="booking-whatsapp">
+          <Icon name="whatsapp" size={16} />{t.contact.waAlt}
         </button>
+      </form>
+
+      <div class="booking-done" id="booking-done" hidden tabindex="-1">
+        <p class="done-mark" aria-hidden="true">✓</p>
+        <h3>{t.booking.successTitle}</h3>
+        <p>{t.booking.success}</p>
+        <button class="btn btn-solid" type="button" id="booking-again">{t.booking.another}</button>
       </div>
-      <p class="booking-hint">{t.contact.waAlt}</p>
-      <p class="form-status" id="booking-status" role="status" aria-live="polite"></p>
-    </form>
+    </div>
   </div>
 </section>
 
@@ -117,17 +136,42 @@ const messages = {
     roomSelect.value = camera;
   }
 
+  const nightsEl = document.getElementById('booking-nights');
+  const doneEl = document.getElementById('booking-done');
+
+  const updateNights = () => {
+    if (!nightsEl) return;
+    if (!checkIn?.value || !checkOut?.value || checkOut.value <= checkIn.value) {
+      nightsEl.textContent = '';
+      return;
+    }
+    const nights = Math.round(
+      (new Date(checkOut.value).getTime() - new Date(checkIn.value).getTime()) / 86400000
+    );
+    nightsEl.textContent = `${nights} ${nights === 1 ? messages.nightOne : messages.nightMany}`;
+  };
+
   checkIn?.addEventListener('change', () => {
     if (!checkIn.value || !checkOut) return;
     const next = new Date(checkIn.value);
     next.setDate(next.getDate() + 1);
     checkOut.min = next.toISOString().slice(0, 10);
-    if (checkOut.value && checkOut.value <= checkIn.value) {
+    if (!checkOut.value || checkOut.value <= checkIn.value) {
       checkOut.value = checkOut.min;
     }
+    updateNights();
   });
+  checkOut?.addEventListener('change', updateNights);
 
-  const requestId = crypto.randomUUID();
+  let requestId = crypto.randomUUID();
+
+  document.getElementById('booking-again')?.addEventListener('click', () => {
+    if (!form || !doneEl) return;
+    doneEl.hidden = true;
+    form.hidden = false;
+    requestId = crypto.randomUUID();
+    checkIn?.focus();
+  });
 
   document.getElementById('booking-wa')?.addEventListener('click', () => {
     const d = Object.fromEntries(new FormData(form).entries());
@@ -168,11 +212,15 @@ const messages = {
         throw new Error(payload.error || messages.error);
       }
 
-      statusEl.textContent = messages.success;
-      statusEl.classList.add('is-ok');
       form.reset();
       if (checkIn) checkIn.min = today;
       if (checkOut) checkOut.min = today;
+      updateNights();
+      form.hidden = true;
+      if (doneEl) {
+        doneEl.hidden = false;
+        doneEl.focus();
+      }
     } catch (error) {
       statusEl.textContent =
         error instanceof Error ? error.message : messages.errorFallback;
@@ -212,13 +260,37 @@ const messages = {
     opacity: 0.78;
   }
 
-  .booking-points {
-    margin: 1.5rem 0 1.25rem;
-    padding-left: 1.1rem;
-    color: rgba(247, 243, 235, 0.78);
-    font-weight: 300;
+  .booking-steps {
+    margin: 1.75rem 0 1.25rem;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
     display: grid;
-    gap: 0.45rem;
+    gap: 0.85rem;
+    color: rgba(247, 243, 235, 0.85);
+    font-weight: 300;
+  }
+
+  .booking-steps li {
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    align-items: baseline;
+  }
+
+  .booking-steps li::before {
+    content: counter(step);
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .booking-info {
+    font-size: 0.85rem;
+    opacity: 0.65;
+    margin-bottom: 1rem;
   }
 
   .booking-call {
@@ -229,13 +301,77 @@ const messages = {
     padding-bottom: 0.15rem;
   }
 
-  .booking-form {
+  .booking-panel {
     background: var(--cream);
     color: var(--ink);
     padding: clamp(1.5rem, 4vw, 2.25rem);
+    min-width: 0;
+  }
+
+  .booking-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .booking-form[hidden],
+  .booking-done[hidden] {
+    display: none;
+  }
+
+  fieldset {
+    border: none;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 1.05rem;
+  }
+
+  legend {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--forest-deep);
+    margin-bottom: 0.25rem;
+  }
+
+  .nights {
+    font-size: 0.85rem;
+    color: var(--moss);
+    min-height: 1.2em;
+    margin-top: -0.5rem;
+  }
+
+  .booking-done {
+    text-align: center;
+    padding-block: 2rem;
+    outline: none;
+  }
+
+  .done-mark {
+    width: 3rem;
+    height: 3rem;
+    margin: 0 auto 1rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--moss);
+    color: var(--cream);
+    font-size: 1.4rem;
+  }
+
+  .booking-done h3 {
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    font-weight: 500;
+    color: var(--forest-deep);
+    margin-bottom: 0.6rem;
+  }
+
+  .booking-done p {
+    font-weight: 300;
+    max-width: 26rem;
+    margin: 0 auto 1.5rem;
   }
 
   .hp {
@@ -326,30 +462,18 @@ const messages = {
       width: 100%;
     }
   }
-  .booking-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-  }
-
-  .btn-wa {
-    background: #1f9e4f;
-    color: #fff;
-  }
-
-  .btn-wa:hover {
-    background: #25b35a;
-  }
-
-  .booking-hint {
+  .wa-link {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
     font-size: 0.85rem;
-    color: var(--stone);
-    margin-top: 0.6rem;
-  }
-
-  @media (max-width: 600px) {
-    .booking-actions {
-      flex-direction: column;
-    }
+    color: #1a7f41;
+    border-bottom: 1px solid currentColor;
+    cursor: pointer;
   }
 </style>
