@@ -9,7 +9,9 @@ COPY . .
 # Statistiche facoltative, incorporate nelle pagine in fase di build
 ARG PUBLIC_GA_ID
 ARG PUBLIC_PLAUSIBLE_DOMAIN
-ENV PUBLIC_GA_ID=$PUBLIC_GA_ID PUBLIC_PLAUSIBLE_DOMAIN=$PUBLIC_PLAUSIBLE_DOMAIN
+# Dominio pubblico (canonical, Open Graph, sitemap); default https://www.lavirginia.it
+ARG SITE_URL
+ENV PUBLIC_GA_ID=$PUBLIC_GA_ID PUBLIC_PLAUSIBLE_DOMAIN=$PUBLIC_PLAUSIBLE_DOMAIN SITE_URL=$SITE_URL
 RUN npm run build
 
 # Run Node standalone server (static pages + /api/prenota)

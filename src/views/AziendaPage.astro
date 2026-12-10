@@ -125,7 +125,7 @@ const notifyHref = `mailto:info@lavirginia.it?subject=${encodeURIComponent(page.
             productMeta.map((product, i) => (
               <article class={`product-card reveal reveal-delay-${(i % 3) + 1}`} data-product={product.id}>
                 <div class="product-image">
-                  <img src={product.image} srcset={srcset(product.image)} sizes="(max-width: 800px) 100vw, 40vw" alt="" width="600" height="450" loading="lazy" decoding="async" />
+                  <img src={product.image} srcset={srcset(product.image)} sizes="(max-width: 800px) 100vw, 40vw" alt="" width="600" height="450" loading="lazy" decoding="async" style={'position' in product ? `object-position: ${product.position}` : undefined} />
                   <span class="soon">{page.shopSoon}</span>
                   {product.handmade ? <span class="badge badge-on-image">{page.handmadeBadge}</span> : null}
                 </div>
