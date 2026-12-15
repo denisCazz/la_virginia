@@ -27,9 +27,9 @@ export const legal = {
   companyName: '',
   vat: '03585820040',
   /** Codice Identificativo Nazionale (CIN), formato IT004…. */
-  cin: '',
+  cin: 'IT004180B5X6ELH64N',
   /** Codice identificativo regionale (CIR Piemonte). */
-  cir: '',
+  cir: '004180-AGR-00002',
 };
 
 export const hours = {

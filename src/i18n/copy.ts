@@ -564,6 +564,7 @@ const it = {
     openSunday: 'Oggi aperti a pranzo e a cena',
     reviewsLabel: 'Dicono di noi',
     reviewsTitle: 'Le parole dei nostri ospiti',
+    reviewsCount: 'recensioni',
     reviewsMore: 'Leggi tutte le recensioni',
   },
   booking: {
@@ -1171,6 +1172,7 @@ const en: typeof it = {
     openSunday: 'Open today for lunch and dinner',
     reviewsLabel: 'Guest reviews',
     reviewsTitle: 'In our guests’ words',
+    reviewsCount: 'reviews',
     reviewsMore: 'Read all reviews',
   },
   booking: {
@@ -1778,6 +1780,7 @@ const fr: typeof it = {
     openSunday: 'Ouvert aujourd’hui midi et soir',
     reviewsLabel: 'Avis',
     reviewsTitle: 'Les mots de nos hôtes',
+    reviewsCount: 'avis',
     reviewsMore: 'Lire tous les avis',
   },
   booking: {

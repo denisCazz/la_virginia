@@ -15,7 +15,7 @@ const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math
           {reviewSummary && (
             <p class="summary">
               <span class="stars" aria-hidden="true">{stars(reviewSummary.rating)}</span>
-              <strong>{reviewSummary.rating.toLocaleString(Astro.currentLocale ?? 'it')}</strong> / 5 · {reviewSummary.count} · {reviewSummary.source}
+              <strong>{reviewSummary.rating.toLocaleString(Astro.currentLocale ?? 'it')}</strong> / 5 · {reviewSummary.count} {t.cta.reviewsCount} · {reviewSummary.source}
             </p>
           )}
         </div>
@@ -23,7 +23,7 @@ const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math
           {reviews.slice(0, 3).map((r, i) => (
             <figure class={`review reveal reveal-delay-${i + 1}`}>
               {r.rating && <p class="stars" aria-label={`${r.rating}/5`}>{stars(r.rating)}</p>}
-              <blockquote>“{r.text}”</blockquote>
+              <blockquote lang="it">“{r.text}”</blockquote>
               <figcaption>
                 {r.author} · <span>{r.source}</span>
               </figcaption>
