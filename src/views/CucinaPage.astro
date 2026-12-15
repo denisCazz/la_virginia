@@ -11,17 +11,23 @@ import { useI18n } from '../i18n';
 
 const { t, href } = useI18n(Astro.currentLocale);
 const page = t.cucina;
-// Menù in ordine di servizio, qualunque sia l'ordine nei testi.
-const courseOrder = ['antipasti', 'primi', 'secondi', 'dolci'];
-const dishes = [...page.dishes].sort((a, b) => courseOrder.indexOf(a.course) - courseOrder.indexOf(b.course));
+// Materie prime in tavola: foto dell'azienda agricola, non piatti impiattati.
+const km0Images: Record<string, { src: string; position?: string }> = {
+  patate: { src: '/images/orto-patate.webp' },
+  pomodori: { src: '/images/pomodori.webp' },
+  basilico: { src: '/images/basilico.webp' },
+  mirtilli: { src: '/images/mirtilli.webp' },
+  uova: { src: '/images/galli-galline.webp' },
+  succhi: { src: '/images/succhi-mela.webp', position: 'center 62%' },
+};
 ---
 
-<BaseLayout title={t.meta.cucinaTitle} description={t.meta.cucinaDesc} image="/images/sformato-pomodoro.jpg">
+<BaseLayout title={t.meta.cucinaTitle} description={t.meta.cucinaDesc} image="/images/pomodori.jpg">
   <Header />
   <main>
     <PageHero
       badge={t.cta.priceMenu}
-      image="/images/sformato-pomodoro.webp"
+      image="/images/pomodori.webp"
       imageAlt={page.imageAlt}
       brand={page.brand}
       title={page.title}
@@ -44,24 +50,39 @@ const dishes = [...page.dishes].sort((a, b) => courseOrder.indexOf(a.course) - c
 
     <TableForm />
 
-    <section class="section dishes">
+    <section class="section km0" aria-labelledby="km0-title">
       <div class="container">
-        <div class="dishes-intro reveal">
-          <h2 class="section-title">{page.dishesTitle}</h2>
+        <div class="km0-intro reveal">
+          <h2 class="section-title" id="km0-title">{t.km0.title}</h2>
+          <p class="section-lead">{t.km0.lead}</p>
         </div>
-        <div class="dish-grid">
+        <ul class="km0-grid" role="list">
           {
-            dishes.map((dish, i) => (
-              <article class={`dish-card reveal reveal-delay-${(i % 3) + 1}`}>
-                <div class="dish-image">
-                  <img src={dish.image} srcset={srcset(dish.image)} sizes="(max-width: 800px) 100vw, 40vw" alt={dish.imageAlt} width="700" height="520" loading="lazy" />
+            t.km0.items.map((item, i) => (
+              <li class={`km0-card reveal reveal-delay-${(i % 3) + 1}`}>
+                <div class="km0-image">
+                  <img
+                    src={km0Images[item.id].src}
+                    srcset={srcset(km0Images[item.id].src)}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 33vw"
+                    alt={item.alt}
+                    width="600"
+                    height="600"
+                    loading="lazy"
+                    style={km0Images[item.id].position ? `object-position: ${km0Images[item.id].position}` : undefined}
+                  />
                 </div>
-                <p class="dish-course">{page.courses[dish.course as keyof typeof page.courses]}</p>
-                <h3>{dish.name}</h3>
-                <p>{dish.text}</p>
-              </article>
+                <p class="km0-tag">{t.km0.farm}</p>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </li>
             ))
           }
+        </ul>
+        <div class="km0-near reveal">
+          <p class="km0-tag">{t.km0.near}</p>
+          <h3>{t.km0.nearTitle}</h3>
+          <p>{t.km0.nearText}</p>
         </div>
       </div>
     </section>
@@ -115,56 +136,80 @@ const dishes = [...page.dishes].sort((a, b) => courseOrder.indexOf(a.course) - c
     margin-top: 1.75rem;
   }
 
-  .dishes {
+  .km0 {
     background: var(--mist);
   }
 
-  .dishes-intro {
+  .km0-intro {
+    max-width: 40rem;
     margin-bottom: 2.5rem;
   }
 
-  .dish-grid {
+  .km0-grid {
+    list-style: none;
+    padding: 0;
+    margin: 0;
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: clamp(1.5rem, 4vw, 2.5rem);
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(1.5rem, 3.5vw, 2.25rem);
   }
 
-  .dish-image {
+  .km0-image {
     overflow: hidden;
-    aspect-ratio: 5 / 4;
+    aspect-ratio: 1;
     margin-bottom: 1rem;
   }
 
-  .dish-image img {
+  .km0-image img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     transition: transform 0.8s var(--ease-out);
   }
 
-  .dish-card:hover .dish-image img {
-    transform: scale(1.05);
+  .km0-card:hover .km0-image img {
+    transform: scale(1.04);
   }
 
-  .dish-course {
-    font-size: 0.72rem;
+  .km0-tag {
+    font-size: 0.75rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--accent-ink);
     margin-bottom: 0.3rem;
   }
 
-  .dish-card h3 {
+  .km0 h3 {
     font-family: var(--font-display);
-    font-size: 1.7rem;
+    font-size: 1.6rem;
     font-weight: 500;
     color: var(--forest-deep);
-    margin-bottom: 0.45rem;
+    margin-bottom: 0.4rem;
   }
 
-  .dish-card p:last-child {
+  .km0-card p:last-child,
+  .km0-near p:last-child {
     font-weight: 300;
     color: var(--stone);
+  }
+
+  .km0-near {
+    margin-top: clamp(2.5rem, 6vw, 3.5rem);
+    padding-top: 2rem;
+    border-top: 1px solid rgba(31, 54, 41, 0.15);
+    max-width: 44rem;
+  }
+
+  @media (max-width: 1000px) {
+    .km0-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .km0-grid {
+      grid-template-columns: 1fr;
+    }
   }
 
   .chef-layout {
@@ -215,7 +260,6 @@ const dishes = [...page.dishes].sort((a, b) => courseOrder.indexOf(a.course) - c
   }
 
   @media (max-width: 800px) {
-    .dish-grid,
     .chef-layout,
     .closing-layout {
       grid-template-columns: 1fr;
