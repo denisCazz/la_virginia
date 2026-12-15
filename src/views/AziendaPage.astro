@@ -31,7 +31,6 @@ const notifyHref = `mailto:info@lavirginia.it?subject=${encodeURIComponent(page.
     <section class="section intro">
       <div class="container intro-layout">
         <div class="reveal">
-          <p class="section-label">{page.introLabel}</p>
           <h2 class="section-title">{page.introTitle}</h2>
           {page.intro.map((p) => <p class="body-text">{p}</p>)}
         </div>
@@ -51,7 +50,6 @@ const notifyHref = `mailto:info@lavirginia.it?subject=${encodeURIComponent(page.
     <section class="section crops">
       <div class="container">
         <div class="block-intro reveal">
-          <p class="section-label">{page.cropsLabel}</p>
           <h2 class="section-title">{page.cropsTitle}</h2>
         </div>
         <div class="crop-grid">
@@ -82,7 +80,6 @@ const notifyHref = `mailto:info@lavirginia.it?subject=${encodeURIComponent(page.
     <section class="section handmade" id="prodotti">
       <div class="container">
         <div class="block-intro reveal">
-          <p class="section-label">{page.handmadeLabel}</p>
           <h2 class="section-title">{page.handmadeTitle}</h2>
           <p class="section-lead">{page.handmadeLead}</p>
         </div>
@@ -106,7 +103,6 @@ const notifyHref = `mailto:info@lavirginia.it?subject=${encodeURIComponent(page.
           <img src="/images/chef-crostata.webp" srcset={srcset("/images/chef-crostata.webp")} sizes="(max-width: 800px) 100vw, 40vw" alt={page.amicaImageAlt} width="900" height="1600" loading="lazy" decoding="async" />
         </div>
         <div class="reveal reveal-delay-1">
-          <p class="section-label">{page.amicaLabel}</p>
           <h2 class="section-title">{page.amicaTitle}</h2>
           <p class="body-text">{page.amica}</p>
         </div>
@@ -116,7 +112,6 @@ const notifyHref = `mailto:info@lavirginia.it?subject=${encodeURIComponent(page.
     <section class="section shop" id="bottega">
       <div class="container">
         <div class="block-intro reveal">
-          <p class="section-label">{page.shopLabel}</p>
           <h2 class="section-title">{page.shopTitle}</h2>
           <p class="section-lead">{page.shopLead}</p>
         </div>
@@ -143,7 +138,7 @@ const notifyHref = `mailto:info@lavirginia.it?subject=${encodeURIComponent(page.
     </section>
   </main>
   <CtaBand context="azienda" waText={t.cta.waShop} />
-  <Footer />
+  <Footer welcome={false} />
 </BaseLayout>
 
 <style>
@@ -304,7 +299,7 @@ const notifyHref = `mailto:info@lavirginia.it?subject=${encodeURIComponent(page.
     font-weight: 500;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--accent-ink);
     border: 1px solid currentColor;
     padding: 0.2rem 0.55rem;
     margin-bottom: 0.85rem;
@@ -390,12 +385,12 @@ const notifyHref = `mailto:info@lavirginia.it?subject=${encodeURIComponent(page.
   }
 
   .btn-wa {
-    background: #1f9e4f;
+    background: var(--wa);
     color: #fff;
   }
 
   .btn-wa:hover {
-    background: #25b35a;
+    background: var(--wa-hover);
   }
 
   .cta-row {

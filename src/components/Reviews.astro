@@ -11,7 +11,6 @@ const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math
     <section class="reviews section" aria-labelledby="reviews-title">
       <div class="container">
         <div class="reviews-head reveal">
-          <p class="section-label">{t.cta.reviewsLabel}</p>
           <h2 class="section-title" id="reviews-title">{t.cta.reviewsTitle}</h2>
           {reviewSummary && (
             <p class="summary">
@@ -91,7 +90,7 @@ const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math
     font-size: 0.85rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--accent-ink);
     border-bottom: 1px solid currentColor;
   }
 

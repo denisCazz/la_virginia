@@ -6,10 +6,17 @@
   --moss: #2a6b4f;
   --mist: #e8efe9;
   --mist-soft: #f4f7f4;
-  --stone: #8a9188;
+  /* Testo secondario: scurito per stare sopra 4.5:1 su mist e mist-soft. */
+  --stone: #5a6259;
   --ink: #14201b;
   --cream: #f7f3eb;
-  --accent: #c45c26;
+  --accent: #b3522a;
+  --accent-hover: #9e4519;
+  /* Terracotta per testo su fondi chiari. */
+  --accent-ink: #a94b1c;
+  /* Verde WhatsApp scurito: testo bianco leggibile. */
+  --wa: #157a3a;
+  --wa-hover: #116a31;
   --white: #ffffff;
 
   --font-display: 'Cormorant Garamond', Georgia, serif;
@@ -49,6 +56,18 @@ body {
   }
 }
 
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
 img {
   max-width: 100%;
   display: block;
@@ -58,6 +77,34 @@ img {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+::selection {
+  background: rgba(179, 82, 42, 0.25);
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+input,
+textarea {
+  caret-color: var(--accent);
+}
+
+/* Errori dei form, scritti accanto al campo (vedi src/lib/forms.ts). */
+.field-error {
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #9b2c1c;
+}
+
+[aria-invalid='true'] {
+  border-bottom-color: #9b2c1c !important;
+  border-bottom-width: 2px !important;
 }
 
 button,
@@ -97,7 +144,7 @@ textarea {
 
 .section-lead {
   font-size: 1.05rem;
-  font-weight: 300;
+  font-weight: 400;
   color: var(--stone);
   max-width: 36rem;
   margin-top: 1rem;
@@ -153,12 +200,17 @@ textarea {
 .btn-accent {
   background: var(--accent);
   color: var(--cream);
-  box-shadow: 0 8px 24px rgba(196, 92, 38, 0.35);
 }
 
 .btn-accent:hover {
-  background: #d46a32;
+  background: var(--accent-hover);
   color: var(--cream);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+  transform: none;
 }
 
 /* Reveal motion */

@@ -3,7 +3,7 @@ import { locales, localePath } from '../i18n';
 
 export const prerender = true;
 
-const pages = ['/', '/stanze', '/cucina', '/vini', '/azienda-agricola', '/struttura', '/territorio', '/galleria'];
+const pages = ['/', '/stanze', '/cucina', '/vini', '/azienda-agricola', '/struttura', '/territorio', '/galleria', '/privacy'];
 
 export const GET: APIRoute = ({ site }) => {
   const base = site ?? new URL('https://www.lavirginia.it');

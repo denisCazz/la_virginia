@@ -132,7 +132,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     return json(
       {
         error:
-          'Prenotazioni email non ancora configurate. Chiama lo 0175 259026 oppure scrivi a info@lavirginia.it.',
+          'Prenotazioni email non ancora configurate. Chiama lo +39 0175 259026 oppure scrivi a info@lavirginia.it.',
       },
       503
     );
@@ -164,7 +164,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 
   if (error) {
     console.error('Resend booking error:', error.message);
-    return json({ error: 'Invio non riuscito. Prova a chiamarci allo 0175 259026.' }, 502);
+    return json({ error: 'Invio non riuscito. Prova a chiamarci allo +39 0175 259026.' }, 502);
   }
 
   const { error: guestError } = await resend.emails.send(

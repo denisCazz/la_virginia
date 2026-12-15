@@ -25,7 +25,6 @@ const page = t.territorio;
     <section class="section page-body">
       <div class="container">
         <div class="intro reveal">
-          <p class="section-label">{page.introLabel}</p>
           <h2 class="section-title">{page.introTitle}</h2>
           <p class="section-lead">{page.intro}</p>
         </div>
@@ -52,7 +51,7 @@ const page = t.territorio;
     </section>
   </main>
   <CtaBand context="territorio" />
-  <Footer />
+  <Footer welcome={false} />
 </BaseLayout>
 
 <style>

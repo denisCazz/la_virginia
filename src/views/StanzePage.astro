@@ -34,7 +34,6 @@ const rooms = roomMeta.map((room) => ({
     <section class="section intro">
       <div class="container split">
         <div class="reveal">
-          <p class="section-label">{page.introLabel}</p>
           <h2 class="section-title">{page.introTitle}</h2>
           <p class="body-text">{page.intro}</p>
         </div>
@@ -68,7 +67,6 @@ const rooms = roomMeta.map((room) => ({
 
     <section class="section rates">
       <div class="container reveal">
-        <p class="section-label">{page.ratesLabel}</p>
         <h2 class="section-title">{page.ratesTitle}</h2>
         <div class="rate-list">
           {
@@ -82,6 +80,25 @@ const rooms = roomMeta.map((room) => ({
           }
         </div>
         <p class="rate-note">{page.ratesNote}</p>
+      </div>
+    </section>
+
+    <section class="section practical" aria-labelledby="practical-title">
+      <div class="container practical-layout reveal">
+        <h2 class="section-title" id="practical-title">{t.info.title}</h2>
+        <div>
+          <dl class="facts">
+            {
+              t.info.items.map((item) => (
+                <div>
+                  <dt>{item.k}</dt>
+                  <dd>{item.v}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          <p class="facts-note">{t.info.note}</p>
+        </div>
       </div>
     </section>
 
@@ -130,13 +147,67 @@ const rooms = roomMeta.map((room) => ({
   }
 
   .room-pick {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
     font-size: 0.8rem;
     font-weight: 500;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--accent);
-    border-bottom: 1px solid currentColor;
-    padding-bottom: 0.1rem;
+    color: var(--accent-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.35em;
+  }
+
+  .practical {
+    background: var(--cream);
+  }
+
+  .practical-layout {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: clamp(1.5rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0 2rem;
+  }
+
+  .facts div {
+    padding-block: 0.9rem;
+    border-top: 1px solid rgba(20, 32, 27, 0.12);
+  }
+
+  .facts dt {
+    font-weight: 500;
+    color: var(--forest-deep);
+  }
+
+  .facts dd {
+    margin-top: 0.15rem;
+    color: var(--stone);
+  }
+
+  .facts-note {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(20, 32, 27, 0.12);
+    max-width: 40rem;
+  }
+
+  @media (max-width: 800px) {
+    .practical-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .facts {
+      grid-template-columns: 1fr;
+    }
   }
 
   .rooms {

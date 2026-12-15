@@ -1,6 +1,17 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import StickyCta from '../components/StickyCta.astro';
+import CookieConsent from '../components/CookieConsent.astro';
+import { contact, hours } from '../data/contact';
+import '@fontsource/cormorant-garamond/latin-400.css';
+import '@fontsource/cormorant-garamond/latin-500.css';
+import '@fontsource/cormorant-garamond/latin-600.css';
+import '@fontsource/cormorant-garamond/latin-400-italic.css';
+import '@fontsource/cormorant-garamond/latin-500-italic.css';
+import '@fontsource/outfit/latin-300.css';
+import '@fontsource/outfit/latin-400.css';
+import '@fontsource/outfit/latin-500.css';
+import '@fontsource/outfit/latin-600.css';
 import { locales, useI18n, localePath } from '../i18n';
 import '../styles/global.css';
 
@@ -46,10 +57,7 @@ const address = {
 };
 const geo = { '@type': 'GeoCoordinates', latitude: 44.6409, longitude: 7.3631 };
 const base = new URL('/', site).href;
-const sameAs = [
-  'https://www.facebook.com/agriturismolavirginia',
-  'https://www.youtube.com/channel/UCi5Nx6TSRJlWVC0ZcOGWEEg',
-];
+const sameAs = [contact.facebook, contact.youtube, contact.instagram].filter(Boolean);
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -65,8 +73,8 @@ const jsonLd = {
       address,
       geo,
       priceRange: '€€',
-      checkinTime: '14:00',
-      checkoutTime: '11:00',
+      checkinTime: hours.checkIn,
+      checkoutTime: hours.checkOut,
       numberOfRooms: 7,
       amenityFeature: [
         { '@type': 'LocationFeatureSpecification', name: 'Parcheggio privato gratuito', value: true },
@@ -102,8 +110,6 @@ const jsonLd = {
     <meta name="description" content={description} />
     <meta name="keywords" content={t.meta.keywords} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     {
       locales.map((locale) => (
         <link
@@ -135,37 +141,13 @@ const jsonLd = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={imageAlt} />
-    <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Outfit:wght@300;400;500;600&display=swap"
-      onload="this.onload=null;this.rel='stylesheet'"
-    />
-    <noscript>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Outfit:wght@300;400;500;600&display=swap" />
-    </noscript>
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     {plausibleDomain && <script defer data-domain={plausibleDomain} src="https://plausible.io/js/script.js" />}
-    {
-      gaId && (
-        <>
-          <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} />
-          <script is:inline define:vars={{ gaId }}>
-            window.dataLayer = window.dataLayer || [];
-            function gtag() { dataLayer.push(arguments); }
-            window.gtag = gtag;
-            // Consent Mode: niente cookie finché non c'è un banner di consenso.
-            gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
-            gtag('js', new Date());
-            gtag('config', gaId);
-          </script>
-        </>
-      )
-    }
   </head>
   <body>
     <slot />
     <StickyCta />
+    {gaId && <CookieConsent gaId={gaId} />}
     <script>
       const reveals = document.querySelectorAll('.reveal');
       const observer = new IntersectionObserver(
@@ -180,6 +162,20 @@ const jsonLd = {
         { threshold: 0.15, rootMargin: '0px 0px -40px 0px' }
       );
       reveals.forEach((el) => observer.observe(el));
+
+      // Arrivando da un link con #ancora, il contenuto della sezione è subito visibile (niente blocco vuoto).
+      const showTarget = () => {
+        const id = decodeURIComponent(location.hash.slice(1));
+        const target = id ? document.getElementById(id) : null;
+        if (!target) return;
+        const own = target.classList.contains('reveal') ? [target] : [];
+        [...own, ...target.querySelectorAll('.reveal')].forEach((el) => {
+          el.classList.add('is-visible');
+          observer.unobserve(el);
+        });
+      };
+      showTarget();
+      window.addEventListener('hashchange', showTarget);
 
       document.addEventListener('click', (e) => {
         const el = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-cta]');

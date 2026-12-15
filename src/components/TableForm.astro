@@ -1,0 +1,501 @@
+---
+/** Richiesta tavolo: giorno, pranzo/cena, coperti, contatto. Arriva in locanda via /api/contatto. */
+import { useI18n } from '../i18n';
+import { contact } from '../data/contact';
+import Icon from './ui/Icon.astro';
+
+const { lang, t, href } = useI18n(Astro.currentLocale);
+const f = t.table;
+const messages = {
+  lang,
+  wa: contact.whatsapp,
+  sending: f.sending,
+  submit: f.submit,
+  error: f.error,
+  waIntro: f.waIntro,
+  lunch: f.lunch,
+  dinner: f.dinner,
+  date: f.date,
+  covers: f.covers,
+  lunchSundayOnly: f.lunchSundayOnly,
+  required: t.forms.required,
+  nameShort: t.forms.nameShort,
+  phoneNeeded: t.forms.phoneNeeded,
+  emailInvalid: t.forms.emailInvalid,
+  datePast: t.forms.datePast,
+};
+---
+
+<section class="table section" id="tavolo" aria-labelledby="table-title">
+  <div class="container table-layout">
+    <div class="table-copy">
+      <h2 class="section-title" id="table-title">{f.title}</h2>
+      <p class="section-lead">{f.lead}</p>
+      <p class="table-call">
+        {f.call} <a href={contact.phoneHref} data-cta="call-table">{contact.phone}</a>
+      </p>
+    </div>
+
+    <div class="table-panel">
+      <form class="table-form" id="table-form" novalidate data-messages={JSON.stringify(messages)}>
+        <label class="hp" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+
+        <div class="row two">
+          <div class="field">
+            <label for="t-date">{f.date}</label>
+            <input id="t-date" name="date" type="date" required />
+          </div>
+          <fieldset class="field meal">
+            <legend>{f.meal}</legend>
+            <div class="segmented">
+              <label><input type="radio" name="meal" value="pranzo" /><span>{f.lunch}</span></label>
+              <label><input type="radio" name="meal" value="cena" checked /><span>{f.dinner}</span></label>
+            </div>
+          </fieldset>
+        </div>
+        <p class="meal-note" id="t-meal-note" aria-live="polite"></p>
+
+        <div class="field">
+          <label for="t-people">{f.covers}</label>
+          <div class="stepper">
+            <button type="button" class="step" data-step="-1" aria-label={f.fewer} aria-controls="t-people"><Icon name="minus" size={18} /></button>
+            <input id="t-people" name="people" type="number" inputmode="numeric" min="1" max="40" value="2" />
+            <button type="button" class="step" data-step="1" aria-label={f.more} aria-controls="t-people"><Icon name="plus" size={18} /></button>
+          </div>
+        </div>
+
+        <div class="row two">
+          <div class="field">
+            <label for="t-name">{f.name}</label>
+            <input id="t-name" name="name" type="text" autocomplete="name" maxlength="80" required />
+          </div>
+          <div class="field">
+            <label for="t-phone">{f.phone}</label>
+            <input id="t-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="t-email">{f.email}</label>
+          <input id="t-email" name="email" type="email" autocomplete="email" inputmode="email" />
+        </div>
+
+        <div class="field">
+          <label for="t-notes">{f.notes}</label>
+          <textarea id="t-notes" name="message" rows="2" maxlength="1000" placeholder={f.notesPh}></textarea>
+        </div>
+
+        <button class="btn btn-accent" type="submit" id="table-submit" data-cta="table-submit">{f.submit}</button>
+        <p class="form-status" id="table-status" role="status" aria-live="polite"></p>
+        <button class="wa-link" type="button" id="table-wa" data-cta="table-whatsapp">
+          <Icon name="whatsapp" size={16} />{f.waAlt}
+        </button>
+        <p class="form-privacy">{t.forms.privacyBefore}<a href={href('/privacy')}>{t.forms.privacyLink}</a></p>
+      </form>
+
+      <div class="done" id="table-done" hidden tabindex="-1">
+        <span class="done-mark"><Icon name="check" size={26} /></span>
+        <h3>{f.successTitle}</h3>
+        <p>{f.success}</p>
+        <button class="btn btn-solid" type="button" id="table-again">{f.another}</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { EMAIL_RE, clearOnInput, readMessages, showErrors, todayISO } from '../lib/forms';
+
+  type Messages = Record<string, string>;
+
+  const form = document.getElementById('table-form') as HTMLFormElement | null;
+  const m = readMessages<Messages>(form);
+  const date = document.getElementById('t-date') as HTMLInputElement | null;
+  const people = document.getElementById('t-people') as HTMLInputElement | null;
+  const note = document.getElementById('t-meal-note');
+  const status = document.getElementById('table-status');
+  const submit = document.getElementById('table-submit') as HTMLButtonElement | null;
+  const done = document.getElementById('table-done');
+  let requestId = crypto.randomUUID();
+
+  if (date) date.min = todayISO();
+  if (form) clearOnInput(form);
+
+  const meal = () => (form?.querySelector<HTMLInputElement>('input[name="meal"]:checked')?.value ?? 'cena');
+  const isSunday = (value: string) => new Date(value + 'T12:00').getDay() === 0;
+
+  // A pranzo si apre solo la domenica: se il giorno scelto non lo è, si passa alla cena e lo si dice.
+  const checkMeal = () => {
+    if (!form || !note) return;
+    note.textContent = '';
+    if (meal() === 'pranzo' && date?.value && !isSunday(date.value)) {
+      const dinner = form.querySelector<HTMLInputElement>('input[name="meal"][value="cena"]');
+      if (dinner) dinner.checked = true;
+      note.textContent = m.lunchSundayOnly;
+    }
+  };
+  date?.addEventListener('change', checkMeal);
+  form?.querySelectorAll('input[name="meal"]').forEach((r) => r.addEventListener('change', checkMeal));
+
+  form?.querySelectorAll<HTMLButtonElement>('.step').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      if (!people) return;
+      const next = Math.min(40, Math.max(1, (Number(people.value) || 0) + Number(btn.dataset.step)));
+      people.value = String(next);
+    })
+  );
+
+  const read = () => Object.fromEntries(new FormData(form!).entries()) as Record<string, string>;
+  const fmt = (v: string) => (v ? new Date(v + 'T12:00').toLocaleDateString(m.lang, { weekday: 'long', day: 'numeric', month: 'long' }) : '…');
+
+  document.getElementById('table-wa')?.addEventListener('click', () => {
+    const d = read();
+    const lines = [
+      m.waIntro,
+      '• ' + m.date + ': ' + fmt(d.date),
+      '• ' + (d.meal === 'pranzo' ? m.lunch : m.dinner),
+      '• ' + m.covers + ': ' + (d.people || '…'),
+    ];
+    if (d.message) lines.push('', d.message);
+    if (d.name) lines.push('', '— ' + d.name);
+    window.open('https://wa.me/' + m.wa + '?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+  });
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const d = read();
+    const errors: Record<string, string> = {};
+    if (!d.date) errors.date = m.required;
+    else if (d.date < todayISO()) errors.date = m.datePast;
+    if ((d.name ?? '').trim().length < 2) errors.name = m.nameShort;
+    if ((d.phone ?? '').replace(/\D/g, '').length < 6) errors.phone = m.phoneNeeded;
+    if (d.email && !EMAIL_RE.test(d.email.trim())) errors.email = m.emailInvalid;
+    if (!showErrors(form, errors) || !submit || !status) return;
+
+    submit.disabled = true;
+    submit.textContent = m.sending;
+    status.textContent = '';
+    status.className = 'form-status';
+    try {
+      const res = await fetch('/api/contatto', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...d, kind: 'table', subject: 'cena', lang: m.lang, requestId }),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(payload.error || m.error);
+      form.reset();
+      if (people) people.value = '2';
+      form.hidden = true;
+      if (done) {
+        done.hidden = false;
+        done.focus();
+      }
+    } catch (err) {
+      status.textContent = err instanceof Error ? err.message : m.error;
+      status.classList.add('is-error');
+    } finally {
+      submit.disabled = false;
+      submit.textContent = m.submit;
+    }
+  });
+
+  document.getElementById('table-again')?.addEventListener('click', () => {
+    if (!form || !done) return;
+    done.hidden = true;
+    form.hidden = false;
+    requestId = crypto.randomUUID();
+    date?.focus();
+  });
+</script>
+
+<style>
+  .table {
+    background: var(--mist);
+    scroll-margin-top: var(--header-h);
+  }
+
+  .table-layout {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  .table-copy {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+  }
+
+  .table-call {
+    margin-top: 1.5rem;
+    font-size: 1rem;
+  }
+
+  .table-call a {
+    font-weight: 500;
+    color: var(--forest);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .table-panel {
+    background: var(--cream);
+    padding: clamp(1.5rem, 4vw, 2.25rem);
+    min-width: 0;
+    box-shadow: 0 18px 40px -24px rgba(7, 26, 20, 0.35);
+  }
+
+  .table-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .table-form[hidden],
+  .done[hidden] {
+    display: none;
+  }
+
+  .row.two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+
+  fieldset {
+    border: 0;
+  }
+
+  label,
+  legend {
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--forest-mid);
+  }
+
+  legend {
+    margin-bottom: 0.35rem;
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    border-bottom: 1px solid rgba(20, 32, 27, 0.25);
+    background: transparent;
+    padding: 0.7rem 0;
+    color: var(--ink);
+    border-radius: 0;
+    outline: none;
+  }
+
+  input:focus,
+  textarea:focus {
+    border-bottom-color: var(--forest);
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  textarea::placeholder {
+    color: var(--stone);
+  }
+
+  .segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid rgba(20, 32, 27, 0.25);
+  }
+
+  .segmented label {
+    position: relative;
+    margin: 0;
+  }
+
+  .segmented input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    cursor: pointer;
+  }
+
+  .segmented span {
+    display: grid;
+    place-items: center;
+    min-height: 2.75rem;
+    font-size: 0.95rem;
+    letter-spacing: 0;
+    font-weight: 500;
+    color: var(--ink);
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .segmented input:checked + span {
+    background: var(--forest);
+    color: var(--cream);
+  }
+
+  .segmented input:focus-visible + span {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .meal-note:empty {
+    display: none;
+  }
+
+  .meal-note {
+    margin-top: -0.5rem;
+    font-size: 0.88rem;
+    color: var(--forest-mid);
+  }
+
+  .stepper {
+    display: inline-grid;
+    grid-template-columns: 2.75rem 4.5rem 2.75rem;
+    align-items: center;
+    align-self: flex-start;
+    border: 1px solid rgba(20, 32, 27, 0.25);
+  }
+
+  .stepper input {
+    border: 0;
+    text-align: center;
+    font-size: 1.1rem;
+    font-variant-numeric: tabular-nums;
+    padding: 0;
+    height: 2.75rem;
+    -moz-appearance: textfield;
+  }
+
+  .stepper input::-webkit-inner-spin-button,
+  .stepper input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+  }
+
+  .step {
+    display: grid;
+    place-items: center;
+    height: 2.75rem;
+    border: 0;
+    background: transparent;
+    color: var(--forest);
+    cursor: pointer;
+  }
+
+  .step:hover {
+    background: var(--mist);
+  }
+
+  .table-form :global(.btn) {
+    align-self: flex-start;
+    min-width: 14rem;
+    margin-top: 0.25rem;
+  }
+
+  .form-status:empty {
+    display: none;
+  }
+
+  .form-status.is-error {
+    color: #9b2c1c;
+    font-weight: 500;
+  }
+
+  .wa-link {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--wa);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  .form-privacy {
+    font-size: 0.85rem;
+    color: var(--stone);
+  }
+
+  .form-privacy a {
+    color: var(--forest);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .done {
+    text-align: center;
+    padding-block: 2rem;
+    outline: none;
+  }
+
+  .done-mark {
+    width: 3.25rem;
+    height: 3.25rem;
+    margin: 0 auto 1rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--moss);
+    color: var(--cream);
+  }
+
+  .done h3 {
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    font-weight: 500;
+    color: var(--forest-deep);
+    margin-bottom: 0.6rem;
+  }
+
+  .done p {
+    max-width: 26rem;
+    margin: 0 auto 1.5rem;
+  }
+
+  @media (max-width: 860px) {
+    .table-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .table-copy {
+      position: static;
+    }
+
+    .table-form :global(.btn) {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .row.two {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

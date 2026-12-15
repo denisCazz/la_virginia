@@ -1,6 +1,6 @@
 ---
 interface Props {
-  name: 'whatsapp' | 'phone' | 'mail' | 'calendar' | 'utensils' | 'close' | 'arrow' | 'pin';
+  name: 'whatsapp' | 'phone' | 'mail' | 'calendar' | 'utensils' | 'close' | 'arrow' | 'pin' | 'plus' | 'minus' | 'check';
   size?: number;
   class?: string;
 }
@@ -35,6 +35,18 @@ const { name, size = 20, class: className } = Astro.props;
   ) : name === 'pin' ? (
     <svg class={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" />
+    </svg>
+  ) : name === 'plus' ? (
+    <svg class={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  ) : name === 'minus' ? (
+    <svg class={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+      <path d="M5 12h14" />
+    </svg>
+  ) : name === 'check' ? (
+    <svg class={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M5 12.5 10 17.5 19 7" />
     </svg>
   ) : (
     <svg class={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

@@ -5,16 +5,15 @@ import Icon from './ui/Icon.astro';
 
 const { t, href } = useI18n(Astro.currentLocale);
 
-// On the rooms page the booking form is already there: no second "Prenota" bar.
+// Sulla pagina camere il pulsante principale porta al modulo della stessa pagina.
 const onRoomsPage = /\/stanze\/?$/.test(Astro.url.pathname);
 ---
 
-{!onRoomsPage && (
-<aside class="sticky-cta" aria-label={t.cta.quick}>
+<aside class="sticky-cta" aria-label={t.cta.quick} data-sticky>
   <div class="sticky-inner">
     <p class="sticky-copy">
       <span class="sticky-kicker">{t.sticky.kicker}</span>
-      <span class="sticky-place" data-tonight={t.cta.openTonight} data-sunday={t.cta.openSunday}>{t.cta.bandNote}</span>
+      <span class="sticky-place">{t.cta.bandNote}</span>
     </p>
     <div class="sticky-actions">
       <a class="s-btn s-wa" href={whatsappHref(t.cta.waGeneric)} target="_blank" rel="noopener" data-cta="whatsapp-sticky">
@@ -23,17 +22,24 @@ const onRoomsPage = /\/stanze\/?$/.test(Astro.url.pathname);
       <a class="s-btn s-call" href={contact.phoneHref} data-cta="call-sticky">
         <Icon name="phone" size={18} /><span class="s-call-short">{t.cta.call}</span><span class="s-call-long">{contact.phone}</span>
       </a>
-      <a class="s-btn s-book" href={href('/stanze#prenota')} data-cta="book-sticky">
+      <a class="s-btn s-book" href={onRoomsPage ? '#prenota' : href('/stanze#prenota')} data-cta="book-sticky">
         <Icon name="calendar" size={18} /><span>{t.sticky.book}</span>
       </a>
     </div>
   </div>
 </aside>
-)}
 
 <script>
-  const el = document.querySelector<HTMLElement>('.sticky-place');
-  if (el) el.textContent = (new Date().getDay() === 0 ? el.dataset.sunday : el.dataset.tonight) ?? el.textContent;
+  // La barra compare solo quando i pulsanti della copertina sono usciti dallo schermo:
+  // nella prima schermata c'è una sola scelta principale.
+  const bar = document.querySelector<HTMLElement>('[data-sticky]');
+  const hero = document.querySelector<HTMLElement>('.hero, .page-hero');
+  if (bar && hero && 'IntersectionObserver' in window) {
+    bar.classList.add('is-hidden');
+    new IntersectionObserver(([entry]) => bar.classList.toggle('is-hidden', entry.isIntersecting), {
+      rootMargin: '0px 0px -35% 0px',
+    }).observe(hero);
+  }
 </script>
 
 <style>
@@ -48,6 +54,7 @@ const onRoomsPage = /\/stanze\/?$/.test(Astro.url.pathname);
     position: fixed;
     inset: auto 0 0;
     z-index: 90;
+    transition: transform 0.45s var(--ease-out), visibility 0.45s;
     background: rgba(7, 26, 20, 0.96);
     border-top: 1px solid rgba(247, 243, 235, 0.12);
     color: var(--cream);
@@ -76,10 +83,15 @@ const onRoomsPage = /\/stanze\/?$/.test(Astro.url.pathname);
     font-weight: 600;
   }
 
+  .sticky-cta.is-hidden {
+    transform: translateY(110%);
+    visibility: hidden;
+  }
+
   .sticky-place {
-    font-size: 0.72rem;
-    letter-spacing: 0.04em;
-    opacity: 0.65;
+    font-size: 0.8rem;
+    letter-spacing: 0.02em;
+    color: rgba(247, 243, 235, 0.8);
     margin-top: 0.2rem;
   }
 
@@ -108,11 +120,11 @@ const onRoomsPage = /\/stanze\/?$/.test(Astro.url.pathname);
   }
 
   .s-wa {
-    background: #1f9e4f;
+    background: var(--wa);
   }
 
   .s-wa:hover {
-    background: #25b35a;
+    background: var(--wa-hover);
   }
 
   .s-call {
@@ -128,7 +140,7 @@ const onRoomsPage = /\/stanze\/?$/.test(Astro.url.pathname);
   }
 
   .s-book:hover {
-    background: #d46a32;
+    background: var(--accent-hover);
   }
 
   :global(html.menu-open) .sticky-cta {

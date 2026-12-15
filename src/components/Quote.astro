@@ -7,7 +7,7 @@ const { t } = useI18n(Astro.currentLocale);
 <section class="quote section">
   <figure class="container reveal">
     <blockquote>{t.quote.text}</blockquote>
-    <figcaption>({t.quote.author})</figcaption>
+    <figcaption><span class="author">{t.quote.author}</span><span class="note">{t.more.quoteNote}</span></figcaption>
   </figure>
 </section>
 
@@ -33,10 +33,19 @@ const { t } = useI18n(Astro.currentLocale);
   }
 
   figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
     margin-top: 1rem;
     font-size: 0.8rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--moss);
+  }
+  .note {
+    font-size: 0.9rem;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--stone);
   }
 </style>

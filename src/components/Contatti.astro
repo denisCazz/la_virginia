@@ -1,6 +1,6 @@
 ---
 import { useI18n } from '../i18n';
-import { contact, whatsappHref } from '../data/contact';
+import { contact, legal, whatsappHref } from '../data/contact';
 import Icon from './ui/Icon.astro';
 
 const { lang, t, href } = useI18n(Astro.currentLocale);
@@ -17,13 +17,17 @@ const messages = {
   day: t.contact.day,
   people: t.contact.people,
   greeting: t.cta.waGeneric,
+  nameShort: t.forms.nameShort,
+  emailInvalid: t.forms.emailInvalid,
+  checkFields: t.forms.checkFields,
 };
+const mapSrc =
+  'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2838.8527921455816!2d7.363066615530057!3d44.64092557909985!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0xb5e68841efb94335!2sAgriturismo+la+Virginia!5e0!3m2!1sit!2sit!4v1539854937936';
 ---
 
 <section class="contatti section" id="contatti">
   <div class="container">
     <div class="contatti-intro reveal">
-      <p class="section-label">{t.contact.label}</p>
       <h2 class="section-title">{t.contact.title}</h2>
       <p class="section-lead">
         {t.contact.leadBefore}<a href={href('/stanze#prenota')}>{t.contact.leadLink}</a>{t.contact.leadAfter}
@@ -31,17 +35,17 @@ const messages = {
     </div>
 
     <div class="contatti-grid">
-      <form class="contact-form reveal" id="contact-form" novalidate>
-        <div class="form-row">
+      <form class="contact-form reveal" id="contact-form" novalidate data-messages={JSON.stringify(messages)}>
+        <div class="form-row field">
           <label for="nome">{t.contact.name}</label>
           <input type="text" id="nome" name="name" required autocomplete="name" />
         </div>
         <div class="form-row two">
-          <div>
+          <div class="field">
             <label for="email">{t.contact.email}</label>
             <input type="email" id="email" name="email" autocomplete="email" inputmode="email" />
           </div>
-          <div>
+          <div class="field">
             <label for="telefono">{t.contact.phone}</label>
             <input type="tel" id="telefono" name="phone" autocomplete="tel" inputmode="tel" />
           </div>
@@ -49,9 +53,9 @@ const messages = {
         <div class="form-row">
           <span class="label">{t.contact.subject}</span>
           <div class="chips" role="radiogroup" aria-label={t.contact.subject}>
-            <label class="chip"><input type="radio" name="subject" value="cena" checked /><span>{t.contact.meal}</span></label>
+            <label class="chip"><input type="radio" name="subject" value="info" checked /><span>{t.contact.info}</span></label>
+            <label class="chip"><input type="radio" name="subject" value="cena" /><span>{t.contact.meal}</span></label>
             <label class="chip"><input type="radio" name="subject" value="soggiorno" /><span>{t.contact.stay}</span></label>
-            <label class="chip"><input type="radio" name="subject" value="info" /><span>{t.contact.info}</span></label>
           </div>
         </div>
         <div class="form-row two">
@@ -68,15 +72,15 @@ const messages = {
           <label for="messaggio">{t.contact.message}</label>
           <textarea id="messaggio" name="message" rows="4"></textarea>
         </div>
-        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <label class="hp" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
         <div class="form-actions">
           <button type="submit" class="btn btn-solid" id="contact-submit" data-cta="contact-form-submit">{t.contact.submit}</button>
           <button type="button" class="btn btn-wa" id="contact-wa" data-cta="contact-form-whatsapp">
             <Icon name="whatsapp" size={18} />{t.contact.waSend}
           </button>
         </div>
-        <p class="form-hint">{t.contact.waAlt}</p>
         <p class="form-status" id="contact-status" role="status" aria-live="polite"></p>
+        <p class="form-privacy">{t.forms.privacyBefore}<a href={href('/privacy')}>{t.forms.privacyLink}</a></p>
       </form>
 
       <aside class="contatti-aside reveal reveal-delay-1">
@@ -91,45 +95,68 @@ const messages = {
             </a>
           </div>
           <address>
-            via Valle Po, 70<br />
-            12036 Revello (CN)<br />
-            <a href="mailto:info@lavirginia.it">info@lavirginia.it</a><br />
-            Tel. <a href="tel:+390175259026">0175 259026</a><br />
-            Cell. <a href="tel:+393333636303">333 3636303</a>
+            {contact.street}<br />
+            {contact.city}<br />
+            <a href={`mailto:${contact.email}`}>{contact.email}</a><br />
+            Tel. <a href={contact.phoneHref}>{contact.phone}</a><br />
+            Cell. <a href={contact.mobileHref}>{contact.mobile}</a>
           </address>
           <a class="directions" href={contact.mapsHref} target="_blank" rel="noopener" data-cta="directions-contact">
             <Icon name="pin" size={18} />{t.cta.findUs}
           </a>
-          <p class="piva">{t.footer.vat}</p>
         </div>
-        <div class="map-wrap">
-          <iframe
-            title={t.contact.mapTitle}
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2838.8527921455816!2d7.363066615530057!3d44.64092557909985!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0xb5e68841efb94335!2sAgriturismo+la+Virginia!5e0!3m2!1sit!2sit!4v1539854937936"
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
-            allowfullscreen
-          ></iframe>
+        <div class="map-wrap" data-map-src={mapSrc} data-map-title={t.contact.mapTitle}>
+          <div class="map-gate">
+            <Icon name="pin" size={28} />
+            <p class="map-address">{contact.street}<br />{contact.city}</p>
+            <div class="map-actions">
+              <button type="button" class="btn btn-solid map-load">{t.map.show}</button>
+              <a class="map-open" href={contact.mapsHref} target="_blank" rel="noopener" data-cta="directions-map">{t.map.open}</a>
+            </div>
+            <p class="map-note">{t.map.note}</p>
+          </div>
         </div>
       </aside>
     </div>
   </div>
 </section>
 
-<script define:vars={{ messages }}>
-  const form = document.getElementById('contact-form');
+<script>
+  import { EMAIL_RE, clearOnInput, readMessages, showErrors, todayISO } from '../lib/forms';
+
+  type Messages = {
+    lang: string;
+    wa: string;
+    sending: string;
+    submit: string;
+    thanks: string;
+    error: string;
+    contactNeeded: string;
+    subjects: Record<string, string>;
+    day: string;
+    people: string;
+    greeting: string;
+    nameShort: string;
+    emailInvalid: string;
+  };
+
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
   const status = document.getElementById('contact-status');
-  const submit = document.getElementById('contact-submit');
+  const submit = document.getElementById('contact-submit') as HTMLButtonElement | null;
   const waBtn = document.getElementById('contact-wa');
-  const date = document.getElementById('giorno');
-  if (date) date.min = new Date().toISOString().slice(0, 10);
+  const date = document.getElementById('giorno') as HTMLInputElement | null;
+  const messages = readMessages<Messages>(form);
+  if (date) date.min = todayISO();
   const requestId = crypto.randomUUID();
 
-  const read = () => Object.fromEntries(new FormData(form).entries());
-  const setStatus = (text, kind) => {
+  const read = () => Object.fromEntries(new FormData(form!).entries()) as Record<string, string>;
+  const setStatus = (text: string, kind = '') => {
+    if (!status) return;
     status.textContent = text;
     status.className = 'form-status' + (kind ? ' is-' + kind : '');
   };
+
+  if (form) clearOnInput(form);
 
   waBtn?.addEventListener('click', () => {
     const d = read();
@@ -145,15 +172,16 @@ const messages = {
   form?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const d = read();
-    if (!form.reportValidity()) return;
-    if (!d.email && !d.phone) {
-      setStatus(messages.contactNeeded, 'error');
-      document.getElementById('telefono')?.focus();
-      return;
-    }
+    const errors: Record<string, string> = {};
+    if ((d.name ?? '').trim().length < 2) errors.name = messages.nameShort;
+    if (d.email && !EMAIL_RE.test(d.email.trim())) errors.email = messages.emailInvalid;
+    if (!d.email?.trim() && !d.phone?.trim()) errors.phone = messages.contactNeeded;
+    if (!showErrors(form, errors)) return;
+
+    if (!submit) return;
     submit.disabled = true;
     submit.textContent = messages.sending;
-    setStatus('', '');
+    setStatus('');
     try {
       const res = await fetch('/api/contatto', {
         method: 'POST',
@@ -171,12 +199,30 @@ const messages = {
       submit.textContent = messages.submit;
     }
   });
+
+  // Mappa Google caricata solo su richiesta: prima del clic nessun dato va a Google.
+  document.querySelector<HTMLButtonElement>('.map-load')?.addEventListener('click', (event) => {
+    const wrap = (event.currentTarget as HTMLElement).closest<HTMLElement>('.map-wrap');
+    if (!wrap) return;
+    const frame = document.createElement('iframe');
+    frame.src = wrap.dataset.mapSrc ?? '';
+    frame.title = wrap.dataset.mapTitle ?? '';
+    frame.loading = 'lazy';
+    frame.referrerPolicy = 'no-referrer-when-downgrade';
+    frame.allowFullscreen = true;
+    wrap.replaceChildren(frame);
+    frame.focus();
+  });
 </script>
 
 <style>
   .contatti {
     background:
       linear-gradient(180deg, var(--mist-soft) 0%, var(--mist) 100%);
+  }
+
+  .contatti-intro {
+    margin-bottom: clamp(2rem, 5vw, 3rem);
   }
 
   .contatti-intro :global(a) {
@@ -254,7 +300,8 @@ const messages = {
   }
 
   label small {
-    font-weight: 300;
+    font-size: inherit;
+    font-weight: 400;
     color: var(--stone);
     letter-spacing: 0;
   }
@@ -319,17 +366,23 @@ const messages = {
   }
 
   .btn-wa {
-    background: #1f9e4f;
+    background: var(--wa);
     color: var(--white);
   }
 
   .btn-wa:hover {
-    background: #25b35a;
+    background: var(--wa-hover);
   }
 
-  .form-hint {
+  .form-privacy {
     font-size: 0.85rem;
     color: var(--stone);
+  }
+
+  .form-privacy a {
+    color: var(--forest);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .form-status:empty {
@@ -371,8 +424,8 @@ const messages = {
   }
 
   .aq-wa {
-    background: #1f9e4f;
-    border-color: #1f9e4f;
+    background: var(--wa);
+    border-color: var(--wa);
     color: var(--white);
   }
 
@@ -410,23 +463,62 @@ const messages = {
     border-bottom: 1px solid currentColor;
   }
 
-  .piva {
-    margin-top: 0.75rem;
-    font-size: 0.8rem;
-    color: var(--stone);
-  }
-
   .map-wrap {
     margin-top: 1.75rem;
     aspect-ratio: 4 / 3;
     overflow: hidden;
   }
 
-  .map-wrap iframe {
+  .map-wrap :global(iframe) {
     width: 100%;
     height: 100%;
     border: 0;
     filter: grayscale(0.25) contrast(1.05);
+  }
+
+  .map-gate {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: clamp(1.25rem, 3vw, 1.75rem);
+    background:
+      linear-gradient(180deg, rgba(7, 26, 20, 0.35), rgba(7, 26, 20, 0.92)),
+      url('/images/struttura-800.webp') center / cover;
+    color: var(--cream);
+  }
+
+  .map-address {
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    line-height: 1.2;
+  }
+
+  .map-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+  }
+
+  .map-gate .map-load {
+    background: var(--cream);
+    color: var(--forest-deep);
+  }
+
+  .map-open {
+    font-size: 0.9rem;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .map-note {
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: rgba(247, 243, 235, 0.82);
+    max-width: 30rem;
   }
 
   @media (max-width: 860px) {

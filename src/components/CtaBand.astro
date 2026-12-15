@@ -16,7 +16,6 @@ const { waText = t.cta.waGeneric, context = 'page' } = Astro.props;
 <section class="cta-band" aria-labelledby={`cta-band-${context}`}>
   <div class="container band-inner reveal">
     <div class="band-copy">
-      <p class="band-label">{t.cta.bandLabel}</p>
       <h2 id={`cta-band-${context}`}>{t.cta.bandTitle}</h2>
       <p class="band-lead">{t.cta.bandLead}</p>
     </div>
@@ -108,17 +107,15 @@ const { waText = t.cta.waGeneric, context = 'page' } = Astro.props;
   }
 
   .band-btn small {
-    font-size: 0.82rem;
-    opacity: 0.8;
+    font-size: 0.85rem;
   }
 
   .band-wa {
-    background: #1f9e4f;
-    box-shadow: 0 10px 28px rgba(31, 158, 79, 0.3);
+    background: var(--wa);
   }
 
   .band-wa:hover {
-    background: #25b35a;
+    background: var(--wa-hover);
   }
 
   .band-call {

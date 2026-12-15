@@ -4,7 +4,7 @@ import { useI18n } from '../i18n';
 import { contact } from '../data/contact';
 import Icon from './ui/Icon.astro';
 
-const { lang, t } = useI18n(Astro.currentLocale);
+const { lang, t, href } = useI18n(Astro.currentLocale);
 const rooms = roomMeta.map((room) => ({
   id: room.id,
   name: t.stanze.rooms[room.id].name,
@@ -21,13 +21,18 @@ const messages = {
   wa: contact.whatsapp,
   waIntro: t.cta.waRoom.split('.')[0] + '.',
   labels: { room: t.booking.room, checkIn: t.booking.checkIn, checkOut: t.booking.checkOut, guests: t.booking.guests },
+  required: t.forms.required,
+  nameShort: t.forms.nameShort,
+  emailInvalid: t.forms.emailInvalid,
+  datePast: t.forms.datePast,
+  checkOutAfter: t.booking.checkOutAfter,
+  manyGuests: t.booking.manyGuests,
 };
 ---
 
 <section class="booking section" id="prenota">
   <div class="container booking-layout">
     <div class="booking-copy reveal">
-      <p class="section-label">{t.booking.label}</p>
       <h2 class="section-title">{t.booking.title}</h2>
       <p class="section-lead">{t.booking.lead}</p>
       <ol class="booking-steps">
@@ -38,23 +43,24 @@ const messages = {
     </div>
 
     <div class="booking-panel reveal reveal-delay-1">
-      <form class="booking-form" id="booking-form" novalidate>
-        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <form class="booking-form" id="booking-form" novalidate data-messages={JSON.stringify(messages)}>
+        <label class="hp" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
 
         <fieldset>
           <legend>{t.booking.stepWhen}</legend>
 
           <div class="form-row two">
-            <div>
+            <div class="field">
               <label for="checkIn">{t.booking.checkIn}</label>
               <input id="checkIn" name="checkIn" type="date" required />
             </div>
-            <div>
+            <div class="field">
               <label for="checkOut">{t.booking.checkOut}</label>
               <input id="checkOut" name="checkOut" type="date" required />
             </div>
           </div>
           <p class="nights" id="booking-nights" aria-live="polite"></p>
+          <p class="guests-hint" id="guests-hint" aria-live="polite"></p>
 
           <div class="form-row two">
             <div>
@@ -80,13 +86,13 @@ const messages = {
         <fieldset>
           <legend>{t.booking.stepYou}</legend>
 
-          <div class="form-row">
+          <div class="form-row field">
             <label for="guestName">{t.booking.name}</label>
             <input id="guestName" name="guestName" type="text" required autocomplete="name" maxlength="80" />
           </div>
 
           <div class="form-row two">
-            <div>
+            <div class="field">
               <label for="email">{t.booking.email}</label>
               <input id="email" name="email" type="email" required autocomplete="email" />
             </div>
@@ -107,10 +113,11 @@ const messages = {
         <button class="wa-link" type="button" id="booking-wa" data-cta="booking-whatsapp">
           <Icon name="whatsapp" size={16} />{t.contact.waAlt}
         </button>
+        <p class="form-privacy">{t.forms.privacyBefore}<a href={href('/privacy')}>{t.forms.privacyLink}</a></p>
       </form>
 
       <div class="booking-done" id="booking-done" hidden tabindex="-1">
-        <p class="done-mark" aria-hidden="true">✓</p>
+        <span class="done-mark"><Icon name="check" size={26} /></span>
         <h3>{t.booking.successTitle}</h3>
         <p>{t.booking.success}</p>
         <button class="btn btn-solid" type="button" id="booking-again">{t.booking.another}</button>
@@ -119,22 +126,45 @@ const messages = {
   </div>
 </section>
 
-<script define:vars={{ messages }}>
-  const form = document.getElementById('booking-form');
-  const statusEl = document.getElementById('booking-status');
-  const submitBtn = document.getElementById('booking-submit');
-  const checkIn = document.getElementById('checkIn');
-  const checkOut = document.getElementById('checkOut');
+<script>
+  import { EMAIL_RE, clearOnInput, readMessages, showErrors, todayISO } from '../lib/forms';
 
-  const today = new Date().toISOString().slice(0, 10);
+  type Messages = {
+    sending: string;
+    submit: string;
+    error: string;
+    errorFallback: string;
+    nightOne: string;
+    nightMany: string;
+    lang: string;
+    wa: string;
+    waIntro: string;
+    labels: Record<string, string>;
+    required: string;
+    nameShort: string;
+    emailInvalid: string;
+    datePast: string;
+    checkOutAfter: string;
+    manyGuests: string;
+  };
+
+  const form = document.getElementById('booking-form') as HTMLFormElement | null;
+  const messages = readMessages<Messages>(form);
+  const statusEl = document.getElementById('booking-status');
+  const submitBtn = document.getElementById('booking-submit') as HTMLButtonElement | null;
+  const checkIn = document.getElementById('checkIn') as HTMLInputElement | null;
+  const checkOut = document.getElementById('checkOut') as HTMLInputElement | null;
+  const guests = document.getElementById('guests') as HTMLSelectElement | null;
+  const guestsHint = document.getElementById('guests-hint');
+
+  const today = todayISO();
   if (checkIn) checkIn.min = today;
   if (checkOut) checkOut.min = today;
+  if (form) clearOnInput(form);
 
-  const roomSelect = document.getElementById('room');
+  const roomSelect = document.getElementById('room') as HTMLSelectElement | null;
   const camera = new URLSearchParams(window.location.search).get('camera');
-  if (camera && roomSelect) {
-    roomSelect.value = camera;
-  }
+  if (camera && roomSelect) roomSelect.value = camera;
 
   const nightsEl = document.getElementById('booking-nights');
   const doneEl = document.getElementById('booking-done');
@@ -145,20 +175,22 @@ const messages = {
       nightsEl.textContent = '';
       return;
     }
-    const nights = Math.round(
-      (new Date(checkOut.value).getTime() - new Date(checkIn.value).getTime()) / 86400000
-    );
+    const nights = Math.round((new Date(checkOut.value).getTime() - new Date(checkIn.value).getTime()) / 86400000);
     nightsEl.textContent = `${nights} ${nights === 1 ? messages.nightOne : messages.nightMany}`;
   };
 
+  // La camera più grande è una tripla: oltre 3 ospiti servono più camere, lo diciamo subito.
+  const updateGuests = () => {
+    if (guestsHint) guestsHint.textContent = Number(guests?.value) > 3 ? messages.manyGuests : '';
+  };
+  guests?.addEventListener('change', updateGuests);
+
   checkIn?.addEventListener('change', () => {
     if (!checkIn.value || !checkOut) return;
-    const next = new Date(checkIn.value);
+    const next = new Date(checkIn.value + 'T12:00');
     next.setDate(next.getDate() + 1);
     checkOut.min = next.toISOString().slice(0, 10);
-    if (!checkOut.value || checkOut.value <= checkIn.value) {
-      checkOut.value = checkOut.min;
-    }
+    if (!checkOut.value || checkOut.value <= checkIn.value) checkOut.value = checkOut.min;
     updateNights();
   });
   checkOut?.addEventListener('change', updateNights);
@@ -174,9 +206,9 @@ const messages = {
   });
 
   document.getElementById('booking-wa')?.addEventListener('click', () => {
-    const d = Object.fromEntries(new FormData(form).entries());
-    const fmt = (v) => (v ? new Date(v + 'T12:00').toLocaleDateString(messages.lang) : '…');
-    const roomName = roomSelect?.selectedOptions?.[0]?.value ? roomSelect.selectedOptions[0].text : '…';
+    const d = Object.fromEntries(new FormData(form!).entries()) as Record<string, string>;
+    const fmt = (v: string) => (v ? new Date(v + 'T12:00').toLocaleDateString(messages.lang) : '…');
+    const roomName = roomSelect?.value ? roomSelect.selectedOptions[0].text : '…';
     const lines = [
       messages.waIntro,
       '• ' + messages.labels.room + ': ' + roomName,
@@ -193,12 +225,21 @@ const messages = {
     event.preventDefault();
     if (!form || !statusEl || !submitBtn) return;
 
+    const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+    const errors: Record<string, string> = {};
+    if (!data.checkIn) errors.checkIn = messages.required;
+    else if (data.checkIn < today) errors.checkIn = messages.datePast;
+    if (!data.checkOut) errors.checkOut = messages.required;
+    else if (data.checkIn && data.checkOut <= data.checkIn) errors.checkOut = messages.checkOutAfter;
+    if ((data.guestName ?? '').trim().length < 2) errors.guestName = messages.nameShort;
+    if (!data.email?.trim()) errors.email = messages.required;
+    else if (!EMAIL_RE.test(data.email.trim())) errors.email = messages.emailInvalid;
+    if (!showErrors(form, errors)) return;
+
     statusEl.textContent = '';
     statusEl.className = 'form-status';
     submitBtn.disabled = true;
     submitBtn.textContent = messages.sending;
-
-    const data = Object.fromEntries(new FormData(form).entries());
 
     try {
       const response = await fetch('/api/prenota', {
@@ -207,23 +248,20 @@ const messages = {
         body: JSON.stringify({ ...data, requestId }),
       });
       const payload = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        throw new Error(payload.error || messages.error);
-      }
+      if (!response.ok) throw new Error(payload.error || messages.error);
 
       form.reset();
       if (checkIn) checkIn.min = today;
       if (checkOut) checkOut.min = today;
       updateNights();
+      updateGuests();
       form.hidden = true;
       if (doneEl) {
         doneEl.hidden = false;
         doneEl.focus();
       }
     } catch (error) {
-      statusEl.textContent =
-        error instanceof Error ? error.message : messages.errorFallback;
+      statusEl.textContent = error instanceof Error ? error.message : messages.errorFallback;
       statusEl.classList.add('is-error');
     } finally {
       submitBtn.disabled = false;
@@ -349,15 +387,39 @@ const messages = {
   }
 
   .done-mark {
-    width: 3rem;
-    height: 3rem;
+    width: 3.25rem;
+    height: 3.25rem;
     margin: 0 auto 1rem;
     display: grid;
     place-items: center;
     border-radius: 50%;
     background: var(--moss);
     color: var(--cream);
-    font-size: 1.4rem;
+  }
+
+  .guests-hint:empty {
+    display: none;
+  }
+
+  .guests-hint {
+    margin-top: -0.5rem;
+    font-size: 0.88rem;
+    color: var(--forest-mid);
+  }
+
+  .form-privacy {
+    font-size: 0.85rem;
+    color: var(--stone);
+  }
+
+  .form-privacy a {
+    color: var(--forest);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .hp {
+    overflow: hidden;
   }
 
   .booking-done h3 {
@@ -471,9 +533,11 @@ const messages = {
     border: none;
     padding: 0;
     font: inherit;
-    font-size: 0.85rem;
-    color: #1a7f41;
-    border-bottom: 1px solid currentColor;
+    min-height: 2.5rem;
+    font-size: 0.9rem;
+    color: var(--wa);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
     cursor: pointer;
   }
 </style>

@@ -1,123 +1,335 @@
 ---
+import { srcset } from '../lib/img';
 import { useI18n } from '../i18n';
-import { contact, whatsappHref } from '../data/contact';
+import { contact, hours, legal, whatsappHref } from '../data/contact';
+import Icon from './ui/Icon.astro';
 
+interface Props {
+  /** Blocco d'invito con foto e azioni: si toglie sulle pagine che chiudono già con CtaBand. */
+  welcome?: boolean;
+}
+
+const { welcome = true } = Astro.props;
 const { t, href } = useI18n(Astro.currentLocale);
+const hasGa = Boolean(import.meta.env.PUBLIC_GA_ID);
+
+const explore = [
+  { path: '/stanze', label: t.nav.camere },
+  { path: '/cucina', label: t.nav.cucina },
+  { path: '/vini', label: t.nav.vini },
+  { path: '/azienda-agricola', label: t.nav.azienda },
+  { path: '/struttura', label: t.nav.struttura },
+  { path: '/territorio', label: t.nav.territorioShort },
+  { path: '/galleria', label: t.nav.galleriaShort },
+];
+
+const social = [
+  { href: contact.facebook, label: 'Facebook' },
+  { href: contact.instagram, label: 'Instagram' },
+  { href: contact.youtube, label: 'YouTube' },
+].filter((s) => s.href);
+
+const legalBits = [
+  legal.companyName,
+  legal.vat && `${t.footer2.vat} ${legal.vat}`,
+  legal.cin && `${t.footer2.cin} ${legal.cin}`,
+  legal.cir && `${t.footer2.cir} ${legal.cir}`,
+].filter(Boolean);
 ---
 
 <footer class="site-footer">
-  <div class="footer-inner container">
-    <div class="footer-brand">
-      <p class="footer-name">Agriturismo la Virginia</p>
-      <p class="footer-tag">{t.footer.tag}</p>
-      <address class="footer-contact">
-        {contact.address}<br />
-        <a href={contact.phoneHref} data-cta="call-footer">{contact.phone}</a>{' · '}<a href={whatsappHref(t.cta.waGeneric)} target="_blank" rel="noopener" data-cta="whatsapp-footer">WhatsApp {contact.mobile}</a><br />
-        <a href={`mailto:${contact.email}`} data-cta="email-footer">{contact.email}</a>
+  {
+    welcome && (
+      <div class="welcome">
+        <img
+          class="welcome-img"
+          src="/images/struttura.webp"
+          srcset={srcset('/images/struttura.webp')}
+          sizes="100vw"
+          alt=""
+          width="1600"
+          height="1200"
+          loading="lazy"
+        />
+        <div class="welcome-inner container">
+          <h2 class="welcome-title">{t.footer2.welcomeTitle}</h2>
+          <p class="welcome-lead">{t.footer2.welcomeLead}</p>
+          <div class="welcome-actions">
+            <a class="btn btn-accent" href={href('/stanze#prenota')} data-cta="book-footer">{t.more.bookRooms}</a>
+            <a class="btn btn-ghost" href={href('/cucina#tavolo')} data-cta="table-footer">{t.more.bookTable}</a>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  <div class="footer-grid container">
+    <div class="col">
+      <h3>{t.footer2.contactTitle}</h3>
+      <address>
+        {contact.street}<br />
+        {contact.city}
       </address>
+      <ul class="lines">
+        <li><a href={contact.phoneHref} data-cta="call-footer"><Icon name="phone" size={16} />{contact.phone}</a></li>
+        <li><a href={whatsappHref(t.cta.waGeneric)} target="_blank" rel="noopener" data-cta="whatsapp-footer"><Icon name="whatsapp" size={16} />{contact.mobile}</a></li>
+        <li><a href={`mailto:${contact.email}`} data-cta="email-footer">{contact.email}</a></li>
+        <li><a href={contact.mapsHref} target="_blank" rel="noopener" data-cta="directions-footer"><Icon name="pin" size={16} />{t.footer2.directions}</a></li>
+      </ul>
     </div>
-    <nav class="footer-nav" aria-label={t.footer.navLabel}>
-      <a href={href('/struttura')}>{t.nav.struttura}</a>
-      <a href={href('/galleria')}>{t.nav.galleria}</a>
-      <a href={href('/stanze')}>{t.nav.camere}</a>
-      <a href={href('/cucina')}>{t.nav.cucina}</a>
-      <a href={href('/vini')}>{t.nav.vini}</a>
-      <a href={href('/azienda-agricola')}>{t.nav.azienda}</a>
-      <a href={href('/territorio')}>{t.nav.territorio}</a>
-      <a href={href('/stanze#prenota')}>{t.nav.book}</a>
+
+    <div class="col">
+      <h3>{t.footer2.hoursTitle}</h3>
+      <dl class="hours">
+        <div>
+          <dt>{t.more.restaurant}</dt>
+          <dd>{t.more.restaurantHours}<br /><span>{t.more.restaurantNote}</span></dd>
+        </div>
+        <div>
+          <dt>{t.more.stay}</dt>
+          <dd>{t.more.checkInOut(hours.checkIn, hours.checkOut)}</dd>
+        </div>
+      </dl>
+    </div>
+
+    <nav class="col" aria-label={t.footer.navLabel}>
+      <h3>{t.footer2.exploreTitle}</h3>
+      <ul class="links">
+        {explore.map((link) => <li><a href={href(link.path)}>{link.label}</a></li>)}
+      </ul>
     </nav>
-    <div class="footer-social">
-      <a href="https://www.facebook.com/agriturismolavirginia" target="_blank" rel="noopener noreferrer">Facebook</a>
-      <a href="https://www.youtube.com/channel/UCi5Nx6TSRJlWVC0ZcOGWEEg" target="_blank" rel="noopener noreferrer">YouTube</a>
+
+    <div class="col">
+      <h3>{t.footer2.followTitle}</h3>
+      <ul class="links">
+        {social.map((s) => <li><a href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a></li>)}
+      </ul>
     </div>
   </div>
+
   <div class="footer-bottom container">
-    <p>
-      {t.footer.credit}
-      {' '}
-      <a href={t.footer.creditUrl} target="_blank" rel="noopener noreferrer">{t.footer.creditName}</a>
+    <p class="legal-line">
+      <span class="brand-name">Agriturismo la Virginia</span>
+      {legalBits.map((bit) => <span>{bit}</span>)}
     </p>
-    <p>{t.footer.vat}</p>
+    <p class="legal-links">
+      <a href={href('/privacy')}>{t.footer2.privacy}</a>
+      {hasGa && <button type="button" class="linklike" data-consent-open>{t.footer2.cookiePrefs}</button>}
+      <span class="credit">{t.footer2.credit} <a href={t.footer.creditUrl} target="_blank" rel="noopener noreferrer">{t.footer.creditName}</a></span>
+    </p>
   </div>
 </footer>
 
 <style>
   .site-footer {
     background: var(--forest-deep);
-    color: rgba(247, 243, 235, 0.75);
-    padding-block: 3.5rem 2rem;
+    color: rgba(247, 243, 235, 0.86);
   }
 
-  .footer-inner {
+  /* Chiusura: la casa, l'invito, le due azioni principali. */
+  .welcome {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: clamp(4rem, 10vw, 7rem);
+  }
+
+  .welcome-img {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 55%;
+  }
+
+  .welcome::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(7, 26, 20, 0.55) 0%, rgba(7, 26, 20, 0.82) 60%, var(--forest-deep) 100%);
+  }
+
+  .welcome-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    color: var(--cream);
+    max-width: 16ch;
+    text-wrap: balance;
+  }
+
+  .welcome-lead {
+    margin-top: 1rem;
+    max-width: 34rem;
+    font-size: 1.05rem;
+    color: rgba(247, 243, 235, 0.9);
+  }
+
+  .welcome-actions {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 2rem;
-    padding-bottom: 2.5rem;
-    border-bottom: 1px solid rgba(247, 243, 235, 0.12);
+    gap: 0.75rem;
+    margin-top: 2rem;
   }
 
-  .footer-name {
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1.2fr 1fr 0.8fr;
+    gap: 2.5rem 2rem;
+    padding-block: clamp(2.5rem, 6vw, 3.5rem);
+  }
+
+  .welcome + .footer-grid {
+    border-top: 1px solid rgba(247, 243, 235, 0.12);
+  }
+
+  h3 {
     font-family: var(--font-display);
-    font-size: 1.65rem;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--cream);
+    margin-bottom: 0.9rem;
+  }
+
+  address {
+    font-style: normal;
+    line-height: 1.6;
+  }
+
+  .lines,
+  .links {
+    list-style: none;
+  }
+
+  .lines {
+    margin-top: 0.6rem;
+  }
+
+  .lines a,
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    transition: color 0.2s ease;
+  }
+
+  .lines a :global(svg) {
+    opacity: 0.7;
+    flex-shrink: 0;
+  }
+
+  .lines a:hover,
+  .links a:hover,
+  .legal-links a:hover,
+  .linklike:hover {
+    color: var(--cream);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .hours div + div {
+    margin-top: 1rem;
+  }
+
+  .hours dt {
     font-weight: 500;
     color: var(--cream);
   }
 
-  .footer-tag {
-    font-size: 0.75rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    margin-top: 0.35rem;
-    opacity: 0.65;
+  .hours dd {
+    margin-top: 0.15rem;
+    line-height: 1.55;
   }
 
-  .footer-nav,
-  .footer-social {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.25rem;
-    align-items: center;
-  }
-
-  .footer-nav a,
-  .footer-social a,
-  .footer-bottom a {
-    font-size: 0.875rem;
-    transition: color 0.2s ease;
-  }
-
-  .footer-nav a:hover,
-  .footer-social a:hover,
-  .footer-bottom a:hover {
-    color: var(--cream);
+  .hours dd span {
+    font-size: 0.88rem;
+    color: rgba(247, 243, 235, 0.72);
   }
 
   .footer-bottom {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0.75rem;
-    padding-top: 1.5rem;
-    font-size: 0.75rem;
-    opacity: 0.55;
-  }
-
-  .footer-bottom a {
-    font-size: inherit;
-    border-bottom: 1px solid rgba(247, 243, 235, 0.35);
-  }
-  .footer-contact {
-    margin-top: 1rem;
-    font-style: normal;
+    gap: 0.75rem 2rem;
+    padding-block: 1.5rem 2rem;
+    border-top: 1px solid rgba(247, 243, 235, 0.12);
     font-size: 0.85rem;
-    font-weight: 300;
-    line-height: 1.8;
     color: rgba(247, 243, 235, 0.72);
   }
 
-  .footer-contact a {
-    color: var(--cream);
-    border-bottom: 1px solid rgba(247, 243, 235, 0.3);
+  .legal-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0;
+  }
+
+  .legal-line span + span::before {
+    content: '·';
+    margin-inline: 0.5rem;
+  }
+
+  .brand-name {
+    color: rgba(247, 243, 235, 0.9);
+  }
+
+  .legal-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.25rem;
+  }
+
+  .legal-links a,
+  .linklike {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+  }
+
+  .legal-links > a,
+  .linklike {
+    color: rgba(247, 243, 235, 0.9);
+  }
+
+  .linklike {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .credit a {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  @media (max-width: 960px) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .welcome-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .footer-bottom {
+      flex-direction: column;
+    }
   }
 </style>

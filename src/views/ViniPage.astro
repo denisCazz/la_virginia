@@ -28,7 +28,6 @@ const page = t.vini;
     <section class="section intro">
       <div class="container split">
         <div class="reveal">
-          <p class="section-label">{page.introLabel}</p>
           <h2 class="section-title">{page.introTitle}</h2>
           <p class="body-text">{page.intro}</p>
         </div>
@@ -41,7 +40,6 @@ const page = t.vini;
     <section class="section imports">
       <div class="container">
         <div class="imports-intro reveal">
-          <p class="section-label">{page.importsLabel}</p>
           <h2 class="section-title">{page.importsTitle}</h2>
           <p class="section-lead">{page.importsLead}</p>
         </div>
@@ -76,7 +74,6 @@ const page = t.vini;
 
     <section class="section tasting">
       <div class="container tasting-box reveal">
-        <p class="section-label">{page.tastingLabel}</p>
         <h2 class="section-title">{page.tastingTitle}</h2>
         <p class="section-lead">{page.tasting}</p>
         <div class="cta-row">
@@ -87,7 +84,7 @@ const page = t.vini;
     </section>
   </main>
   <CtaBand context="vini" waText={t.cta.waTable} />
-  <Footer />
+  <Footer welcome={false} />
 </BaseLayout>
 
 <style>
@@ -171,7 +168,7 @@ const page = t.vini;
     font-size: 0.72rem;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--accent-ink);
     margin-bottom: 0.4rem;
   }
 

@@ -5,10 +5,15 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CtaBand from '../components/CtaBand.astro';
 import PageHero from '../components/PageHero.astro';
+import TableForm from '../components/TableForm.astro';
+import { contact } from '../data/contact';
 import { useI18n } from '../i18n';
 
 const { t, href } = useI18n(Astro.currentLocale);
 const page = t.cucina;
+// Menù in ordine di servizio, qualunque sia l'ordine nei testi.
+const courseOrder = ['antipasti', 'primi', 'secondi', 'dolci'];
+const dishes = [...page.dishes].sort((a, b) => courseOrder.indexOf(a.course) - courseOrder.indexOf(b.course));
 ---
 
 <BaseLayout title={t.meta.cucinaTitle} description={t.meta.cucinaDesc} image="/images/sformato-pomodoro.jpg">
@@ -21,32 +26,32 @@ const page = t.cucina;
       brand={page.brand}
       title={page.title}
       lead={page.lead}
-      ctaHref={href('/#contatti')}
+      ctaHref="#tavolo"
       ctaLabel={page.cta}
     />
 
     <section class="section intro">
       <div class="container narrow reveal">
-        <p class="section-label">{page.introLabel}</p>
         <h2 class="section-title">{page.introTitle}</h2>
         <p class="body-text">{page.intro}</p>
         <p class="body-text">{page.open}</p>
         <div class="cta-row">
-          <a class="btn btn-accent" href={href('/#contatti')}>{page.bookTable}</a>
-          <a class="btn btn-solid" href="tel:+390175259026">0175 259026</a>
+          <a class="btn btn-accent" href="#tavolo" data-cta="cucina-intro-table">{page.bookTable}</a>
+          <a class="btn btn-solid" href={contact.phoneHref} data-cta="cucina-intro-call">{contact.phone}</a>
         </div>
       </div>
     </section>
 
+    <TableForm />
+
     <section class="section dishes">
       <div class="container">
         <div class="dishes-intro reveal">
-          <p class="section-label">{page.dishesLabel}</p>
           <h2 class="section-title">{page.dishesTitle}</h2>
         </div>
         <div class="dish-grid">
           {
-            page.dishes.map((dish, i) => (
+            dishes.map((dish, i) => (
               <article class={`dish-card reveal reveal-delay-${(i % 3) + 1}`}>
                 <div class="dish-image">
                   <img src={dish.image} srcset={srcset(dish.image)} sizes="(max-width: 800px) 100vw, 40vw" alt={dish.imageAlt} width="700" height="520" loading="lazy" />
@@ -64,7 +69,6 @@ const page = t.cucina;
     <section class="section chef">
       <div class="container chef-layout">
         <div class="chef-copy reveal">
-          <p class="section-label">{page.chefLabel}</p>
           <h2 class="section-title">{page.chefTitle}</h2>
           <p class="body-text">{page.chef}</p>
           <a class="btn btn-solid" href={href('/azienda-agricola')}>{page.chefCta}</a>
@@ -81,16 +85,15 @@ const page = t.cucina;
           <img src="/images/pane.webp" srcset={srcset("/images/pane.webp")} sizes="(max-width: 800px) 100vw, 40vw" alt={page.breadAlt} width="900" height="700" loading="lazy" />
         </div>
         <div class="closing-copy reveal reveal-delay-1">
-          <p class="section-label">{page.tastingLabel}</p>
           <h2 class="section-title">{page.tastingTitle}</h2>
           <p class="body-text">{page.tasting}</p>
-          <a class="btn btn-accent" href={href('/#contatti')}>{page.tastingCta}</a>
+          <a class="btn btn-accent" href="#tavolo">{page.tastingCta}</a>
         </div>
       </div>
     </section>
   </main>
   <CtaBand context="cucina" waText={t.cta.waTable} />
-  <Footer />
+  <Footer welcome={false} />
 </BaseLayout>
 
 <style>
@@ -147,7 +150,7 @@ const page = t.cucina;
     font-size: 0.72rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--accent-ink);
     margin-bottom: 0.3rem;
   }
 

@@ -1,0 +1,171 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { useI18n } from '../i18n';
+import { contact, legal } from '../data/contact';
+
+const { t } = useI18n(Astro.currentLocale);
+const page = t.privacy;
+const hasGa = Boolean(import.meta.env.PUBLIC_GA_ID);
+
+const fill = (text: string) =>
+  text
+    .replaceAll('{company}', legal.companyName || 'Agriturismo la Virginia')
+    .replaceAll('{address}', contact.address)
+    .replaceAll('{vat}', legal.vat)
+    .replaceAll('{email}', contact.email);
+---
+
+<BaseLayout title={page.metaTitle} description={page.metaDesc}>
+  <Header />
+  <main class="legal">
+    <header class="legal-head">
+      <div class="container narrow">
+        <h1>{page.title}</h1>
+        <p class="updated">{page.updated}</p>
+      </div>
+    </header>
+
+    <div class="container narrow legal-body">
+      {
+        page.sections.map((section) => (
+          <section>
+            <h2>{section.h}</h2>
+            {section.p.map((p) => (
+              <p set:html={fill(p).replace(contact.email, `<a href="mailto:${contact.email}">${contact.email}</a>`)} />
+            ))}
+          </section>
+        ))
+      }
+
+      <section id="cookie">
+        <h2>{page.cookieTitle}</h2>
+        <p>{page.cookieIntro}</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{page.cookieTable.name}</th>
+                <th scope="col">{page.cookieTable.who}</th>
+                <th scope="col">{page.cookieTable.what}</th>
+                <th scope="col">{page.cookieTable.when}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                page.cookies.map((c) => (
+                  <tr>
+                    <th scope="row">{c.name}</th>
+                    <td>{c.who}</td>
+                    <td>{c.what}</td>
+                    <td>{c.when}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <p>{page.fontsNote}</p>
+        <p>{page.cookieChange}</p>
+        {hasGa && (
+          <p>
+            <button type="button" class="btn btn-solid" data-consent-open>{t.footer2.cookiePrefs}</button>
+          </p>
+        )}
+      </section>
+    </div>
+  </main>
+  <Footer welcome={false} />
+</BaseLayout>
+
+<style>
+  .narrow {
+    max-width: 44rem;
+  }
+
+  .legal-head {
+    background: var(--forest-deep);
+    color: var(--cream);
+    padding: calc(var(--header-h) + clamp(2.5rem, 6vw, 4rem)) 0 clamp(2rem, 5vw, 3rem);
+  }
+
+  .legal-head h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 6vw, 3.75rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+  }
+
+  .updated {
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+    color: rgba(247, 243, 235, 0.78);
+  }
+
+  .legal-body {
+    padding-block: clamp(2.5rem, 6vw, 4rem) clamp(3.5rem, 8vw, 5.5rem);
+  }
+
+  .legal-body section + section {
+    margin-top: 2.5rem;
+  }
+
+  .legal-body h2 {
+    font-family: var(--font-display);
+    font-size: 1.85rem;
+    font-weight: 500;
+    line-height: 1.15;
+    color: var(--forest-deep);
+    margin-bottom: 0.75rem;
+  }
+
+  .legal-body p {
+    line-height: 1.75;
+    max-width: 38rem;
+  }
+
+  .legal-body p + p {
+    margin-top: 0.85rem;
+  }
+
+  .legal-body :global(a) {
+    color: var(--forest);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .table-wrap {
+    margin: 1.25rem 0;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    min-width: 34rem;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+
+  th,
+  td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.75rem 0.75rem 0.75rem 0;
+    border-bottom: 1px solid rgba(20, 32, 27, 0.12);
+  }
+
+  thead th {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--forest-mid);
+  }
+
+  tbody th {
+    font-weight: 500;
+    color: var(--forest-deep);
+  }
+</style>

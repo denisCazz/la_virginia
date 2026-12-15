@@ -18,15 +18,17 @@ const ERR = {
     rate: 'Troppe richieste. Riprova tra un po’ o scrivici su WhatsApp.',
     name: 'Indica il tuo nome.',
     contact: 'Indica almeno email o telefono.',
+    phone: 'Lasciaci un numero di telefono per confermare il tavolo.',
     email: 'L’email non sembra valida.',
-    config: 'Modulo non ancora attivo: scrivici su WhatsApp o chiama lo 0175 259026.',
-    send: 'Invio non riuscito. Scrivici su WhatsApp o chiama lo 0175 259026.',
+    config: 'Modulo non ancora attivo: scrivici su WhatsApp o chiama lo +39 0175 259026.',
+    send: 'Invio non riuscito. Scrivici su WhatsApp o chiama lo +39 0175 259026.',
   },
   en: {
     format: 'Invalid request.',
     rate: 'Too many requests. Try again later or message us on WhatsApp.',
     name: 'Please enter your name.',
     contact: 'Please give at least an email or a phone number.',
+    phone: 'Please leave a phone number so we can confirm your table.',
     email: 'The email address does not look valid.',
     config: 'Form not active yet: message us on WhatsApp or call +39 0175 259026.',
     send: 'Sending failed. Message us on WhatsApp or call +39 0175 259026.',
@@ -36,6 +38,7 @@ const ERR = {
     rate: 'Trop de demandes. Réessayez plus tard ou écrivez-nous sur WhatsApp.',
     name: 'Indiquez votre nom.',
     contact: 'Indiquez au moins un e-mail ou un téléphone.',
+    phone: 'Laissez un numéro de téléphone pour confirmer la table.',
     email: 'L’adresse e-mail ne semble pas valide.',
     config: 'Formulaire pas encore actif : écrivez-nous sur WhatsApp ou appelez le +39 0175 259026.',
     send: 'Échec de l’envoi. Écrivez-nous sur WhatsApp ou appelez le +39 0175 259026.',
@@ -87,9 +90,12 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(clean(body.date, 10)) ? clean(body.date, 10) : '';
   const people = clean(body.people, 3).replace(/\D/g, '');
   const message = clean(body.message, 2000);
+  const isTable = clean(body.kind, 10) === 'table';
+  const meal = isTable ? (clean(body.meal, 10) === 'pranzo' ? 'Pranzo' : 'Cena') : '';
   const requestId = clean(body.requestId, 80) || crypto.randomUUID();
 
   if (name.length < 2) return json({ error: e.name }, 400);
+  if (isTable && phone.replace(/\D/g, '').length < 6) return json({ error: e.phone }, 400);
   if (!email && !phone) return json({ error: e.contact }, 400);
   if (email && !EMAIL_RE.test(email)) return json({ error: e.email }, 400);
 
@@ -108,7 +114,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const text = [
     `Nuova richiesta dal sito (${lang.toUpperCase()})`,
     '',
-    `Tipo: ${subject}`,
+    `Tipo: ${isTable ? `Tavolo · ${meal}` : subject}`,
     `Nome: ${name}`,
     `Email: ${email || '—'}`,
     `Telefono: ${phone || '—'}`,
@@ -127,7 +133,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       from,
       to: [to],
       ...(email ? { replyTo: email } : {}),
-      subject: `${subject} · ${name}${date ? ` · ${dateLabel}` : ''}${people ? ` · ${people} pers.` : ''}`,
+      subject: `${isTable ? `Tavolo ${meal.toLowerCase()}` : subject} · ${name}${date ? ` · ${dateLabel}` : ''}${people ? ` · ${people} pers.` : ''}`,
       text,
     },
     { idempotencyKey: `contact/${requestId}` }

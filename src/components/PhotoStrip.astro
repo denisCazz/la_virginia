@@ -25,7 +25,6 @@ const items = ids.map((id) => ({ ...photos[id], alt: t.galleria.photos[id] }));
 <section class="strip" aria-labelledby="strip-title">
   <div class="container strip-head">
     <div>
-      <p class="section-label">{t.galleria.label}</p>
       <h2 class="section-title" id="strip-title">{t.galleria.title}</h2>
     </div>
     <a class="strip-link" href={href('/galleria')}>{t.nav.galleria} →</a>
@@ -74,7 +73,7 @@ const items = ids.map((id) => ({ ...photos[id], alt: t.galleria.photos[id] }));
     font-weight: 500;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--accent-ink);
     border-bottom: 1px solid currentColor;
   }
 

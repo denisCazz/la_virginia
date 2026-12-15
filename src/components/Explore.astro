@@ -8,7 +8,6 @@ const { t, href } = useI18n(Astro.currentLocale);
 <section class="explore section" id="scopri">
   <div class="container">
     <div class="explore-intro reveal">
-      <p class="section-label">{t.explore.label}</p>
       <h2 class="section-title">{t.explore.title}</h2>
       <p class="section-lead">{t.explore.lead}</p>
     </div>
@@ -89,7 +88,7 @@ const { t, href } = useI18n(Astro.currentLocale);
     font-weight: 500;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--accent-ink);
     border-bottom: 1px solid currentColor;
     padding-bottom: 0.1rem;
   }
