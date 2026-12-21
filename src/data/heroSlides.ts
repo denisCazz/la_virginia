@@ -1,11 +1,11 @@
 /**
- * Foto che scorrono nella hero della home (dissolvenza ogni ~6 s).
- * La prima è quella che si vede subito: la casa vera, non una cartolina.
+ * Foto che scorrono nella hero della home (dissolvenza ogni ~6 s), tutte della Virginia.
+ * La prima è quella che si vede subito.
  * `position` = object-position, per centrare il soggetto nel ritaglio.
  */
 export const heroSlides = [
-  { src: '/images/struttura.webp', position: 'center 60%' },
-  { src: '/images/galleria-3.webp', position: 'center 55%' },
   { src: '/images/sala-tulipani.webp', position: 'center 55%' },
-  { src: '/images/hero.webp', position: 'center 40%' },
+  { src: '/images/casa.webp', position: 'center 45%' },
+  { src: '/images/orto-patate.webp', position: 'center 50%' },
+  { src: '/images/composte.webp', position: 'center 45%' },
 ];

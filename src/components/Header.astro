@@ -12,6 +12,7 @@ const primary = [
   { path: '/cucina', label: t.nav.cucina },
   { path: '/vini', label: t.nav.vini },
   { path: '/azienda-agricola', label: t.nav.azienda },
+  { path: '/bottega', label: t.shop.nav },
   { path: '/territorio', label: t.nav.territorioShort },
   { path: '/galleria', label: t.nav.galleriaShort },
 ];
@@ -125,7 +126,7 @@ const wa = whatsappHref(t.cta.waGeneric);
     <p class="drawer-label">{t.cta.discover}</p>
     <ul class="drawer-primary">
       {
-        primary.slice(0, 4).map((link) => (
+        primary.slice(0, 5).map((link) => (
           <li>
             <a href={href(link.path)} aria-current={isActive(link.path) ? 'page' : undefined}>
               <span>{link.label}</span>

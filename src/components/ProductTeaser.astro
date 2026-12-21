@@ -1,0 +1,61 @@
+---
+import { useI18n } from '../i18n';
+import { featuredProducts, productImage } from '../data/shop';
+
+const { t, href } = useI18n(Astro.currentLocale);
+---
+
+<ul class="teaser" role="list">
+  {
+    featuredProducts.map((id, i) => (
+      <li class={`reveal reveal-delay-${(i % 3) + 1}`}>
+        <a href={href(`/bottega#${id}`)}>
+          <div class="teaser-image">
+            <img {...productImage(id)} sizes="(max-width: 800px) 50vw, 25vw" alt="" width="480" height="640" loading="lazy" decoding="async" />
+          </div>
+          <h3>{t.shop.products[id].name}</h3>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .teaser {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(1rem, 2.5vw, 1.75rem);
+  }
+
+  .teaser-image {
+    overflow: hidden;
+    aspect-ratio: 3 / 4;
+  }
+
+  .teaser-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease-out);
+  }
+
+  a:hover .teaser-image img {
+    transform: scale(1.04);
+  }
+
+  h3 {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--forest-deep);
+    margin-top: 0.8rem;
+  }
+
+  @media (max-width: 800px) {
+    .teaser {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>
