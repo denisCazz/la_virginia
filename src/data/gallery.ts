@@ -1,4 +1,25 @@
 export const photos = {
+  'esterno': { src: '/images/esterno.webp', w: 1920, h: 1329 },
+  'casa-neve': { src: '/images/casa-neve.webp', w: 800, h: 600 },
+  'reception-camino': { src: '/images/reception-camino.webp', w: 900, h: 600 },
+  'sala-volte': { src: '/images/sala-volte.webp', w: 900, h: 600 },
+  'sala-vini': { src: '/images/sala-vini.webp', w: 900, h: 600 },
+  'suite-righe': { src: '/images/suite-righe.webp', w: 900, h: 600 },
+  'doppia-righe': { src: '/images/doppia-righe.webp', w: 900, h: 600 },
+  'gnocchi-casa': { src: '/images/gnocchi-casa.webp', w: 1600, h: 1195 },
+  'ravioli-mano': { src: '/images/ravioli-mano.webp', w: 803, h: 600 },
+  'ravioli-piatto': { src: '/images/ravioli-piatto.webp', w: 804, h: 600 },
+  'risotto-asparagi': { src: '/images/risotto-asparagi.webp', w: 1600, h: 1195 },
+  'sformato-asparagi': { src: '/images/sformato-asparagi.webp', w: 1600, h: 1195 },
+  'pane-forno': { src: '/images/pane-forno.webp', w: 803, h: 600 },
+  'torta-mele': { src: '/images/torta-mele.webp', w: 803, h: 600 },
+  'panna-cotta': { src: '/images/panna-cotta.webp', w: 1600, h: 1195 },
+  'cesto-orto': { src: '/images/cesto-orto.webp', w: 1600, h: 1195 },
+  'ochette': { src: '/images/ochette.webp', w: 800, h: 600 },
+  'pelaverga': { src: '/images/pelaverga.webp', w: 928, h: 600 },
+  'monviso-lago': { src: '/images/monviso-lago.webp', w: 1920, h: 1264 },
+  'staffarda': { src: '/images/staffarda.webp', w: 900, h: 600 },
+  'balma-boves': { src: '/images/balma-boves.webp', w: 900, h: 600 },
   'casa': { src: '/images/casa.webp', w: 1920, h: 1084 },
   'camera-baldacchino': { src: '/images/camera-baldacchino.webp', w: 1600, h: 1064 },
   'colazione': { src: '/images/colazione.webp', w: 1600, h: 1064 },
@@ -34,27 +55,33 @@ export type PhotoId = keyof typeof photos;
 
 /** Ordine dei gruppi e delle foto nella galleria. Testi e alt sono in i18n/copy.ts. */
 export const galleryGroups = [
-  { id: 'ospitalita', photos: ['casa', 'sala-tulipani', 'sala-camino', 'camera-baldacchino', 'colazione'] },
+  {
+    id: 'ospitalita',
+    photos: [
+      'esterno', 'sala-tulipani', 'reception-camino', 'camera-baldacchino', 'suite-righe', 'doppia-righe',
+      'sala-camino', 'sala-volte', 'sala-vini', 'colazione', 'casa', 'casa-neve',
+    ],
+  },
   {
     id: 'tavola',
     photos: [
-      'chef-crostata',
-      'sformato-pomodoro',
-      'burrata-piselli',
-      'tartare',
-      'flan-fonduta',
-      'chef-gianfranco',
+      'chef-crostata', 'sformato-pomodoro', 'burrata-piselli', 'gnocchi-casa', 'ravioli-mano', 'ravioli-piatto',
+      'tartare', 'risotto-asparagi', 'sformato-asparagi', 'flan-fonduta', 'pane-forno', 'torta-mele', 'panna-cotta', 'chef-gianfranco',
     ],
   },
   {
     id: 'azienda',
-    photos: ['orto-patate', 'pomodori', 'mirtilli', 'basilico', 'orto-patate-pianta', 'farfalla-timo'],
+    photos: ['orto-patate', 'pomodori', 'mirtilli', 'cesto-orto', 'basilico', 'orto-patate-pianta', 'farfalla-timo'],
   },
-  { id: 'animali', photos: ['oca-pulcino', 'galli-galline'] },
+  { id: 'animali', photos: ['oca-pulcino', 'galli-galline', 'ochette'] },
   {
     id: 'bottega',
-    photos: ['composte', 'sottoli', 'composte-tris', 'succhi', 'spiritose', 'porto-formaggi', 'cantina', 'oli', 'peperoncini-ripieni', 'latte-virginia'],
+    photos: [
+      'composte', 'sottoli', 'composte-tris', 'succhi', 'spiritose', 'porto-formaggi', 'pelaverga', 'cantina',
+      'oli', 'peperoncini-ripieni', 'latte-virginia',
+    ],
   },
+  { id: 'dintorni', photos: ['monviso-lago', 'staffarda', 'balma-boves'] },
 ] as const satisfies readonly { id: string; photos: readonly PhotoId[] }[];
 
 export type GalleryGroupId = (typeof galleryGroups)[number]['id'];

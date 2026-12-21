@@ -32,7 +32,7 @@ const page = t.vini;
           <p class="body-text">{page.intro}</p>
         </div>
         <div class="cellar reveal reveal-delay-1">
-          <img src="/images/cantina.webp" alt={t.galleria.photos.cantina} width="444" height="672" loading="lazy" />
+          <img src="/images/pelaverga.webp" srcset={srcset('/images/pelaverga.webp')} sizes="(max-width: 800px) 100vw, 40vw" alt={t.galleria.photos.pelaverga} width="928" height="600" loading="lazy" />
           <ul class="notes">
             {page.notes.map((item) => <li>{item}</li>)}
           </ul>
@@ -108,9 +108,7 @@ const page = t.vini;
 
   .cellar {
     display: grid;
-    grid-template-columns: 11rem 1fr;
     gap: 1.5rem;
-    align-items: center;
   }
 
   .cellar img {

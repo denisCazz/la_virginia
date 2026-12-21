@@ -1,4 +1,5 @@
 ---
+import { srcset } from '../lib/img';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -10,11 +11,11 @@ const { t, href } = useI18n(Astro.currentLocale);
 const page = t.territorio;
 ---
 
-<BaseLayout title={t.meta.territorioTitle} description={t.meta.territorioDesc} image="/images/latte-virginia.jpg">
+<BaseLayout title={t.meta.territorioTitle} description={t.meta.territorioDesc} image="/images/monviso-lago.jpg">
   <Header />
   <main>
     <PageHero
-      image="/images/latte-virginia.webp"
+      image="/images/monviso-lago.webp"
       imageAlt={page.imageAlt}
       brand={page.brand}
       title={page.title}
@@ -32,6 +33,9 @@ const page = t.territorio;
           {
             page.itineraries.map((item, i) => (
               <article class={`itin-item reveal reveal-delay-${(i % 3) + 1}`}>
+                <div class="itin-image">
+                  <img src={item.image} srcset={srcset(item.image)} sizes="(max-width: 800px) 100vw, 33vw" alt="" width="900" height="600" loading="lazy" />
+                </div>
                 <h3>{item.title}</h3>
                 <p class="place">{item.place}</p>
                 <p>{item.text}</p>
@@ -62,9 +66,16 @@ const page = t.territorio;
     gap: clamp(1.5rem, 4vw, 2.25rem);
   }
 
-  .itin-item {
-    padding-top: 1.25rem;
-    border-top: 2px solid var(--accent);
+  .itin-image {
+    overflow: hidden;
+    aspect-ratio: 3 / 2;
+    margin-bottom: 1rem;
+  }
+
+  .itin-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   .itin-item h3 {

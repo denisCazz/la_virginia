@@ -11,12 +11,12 @@ const { t, href } = useI18n(Astro.currentLocale);
 const page = t.struttura;
 ---
 
-<BaseLayout title={t.meta.strutturaTitle} description={t.meta.strutturaDesc} image="/images/casa.jpg">
+<BaseLayout title={t.meta.strutturaTitle} description={t.meta.strutturaDesc} image="/images/esterno.jpg">
   <Header />
   <main>
     <PageHero
       badge={t.cta.priceRooms}
-      image="/images/casa.webp"
+      image="/images/esterno.webp"
       imageAlt={page.imageAlt}
       brand={page.brand}
       title={page.title}

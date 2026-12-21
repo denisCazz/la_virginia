@@ -7,11 +7,13 @@ import PageHero from '../components/PageHero.astro';
 import BookingForm from '../components/BookingForm.astro';
 import Reviews from '../components/Reviews.astro';
 import { roomMeta } from '../data/rooms';
+import { photos } from '../data/gallery';
 import { useI18n } from '../i18n';
 
 const { t, href } = useI18n(Astro.currentLocale);
 const page = t.stanze;
-const rooms = roomMeta.map((room) => ({
+// Prima le camere con foto vere, poi le schede di testo.
+const rooms = [...roomMeta].sort((a, b) => Number(Boolean(b.photos)) - Number(Boolean(a.photos))).map((room) => ({
   ...room,
   ...page.rooms[room.id],
 }));
@@ -48,10 +50,12 @@ const rooms = roomMeta.map((room) => ({
         <div class="rooms-grid">
           {
             rooms.map((room, i) => (
-              <article class:list={['room-card', 'reveal', `reveal-delay-${(i % 3) + 1}`, { 'has-photo': room.image }]}>
-                {room.image && (
-                  <div class="room-image">
-                    <img src={room.image} srcset={srcset(room.image)} sizes="(max-width: 900px) 100vw, 60vw" alt={page.imageAlt} width="1600" height="1064" loading="lazy" />
+              <article class:list={['room-card', 'reveal', `reveal-delay-${(i % 3) + 1}`, { 'has-photo': room.photos }]}>
+                {room.photos && (
+                  <div class:list={['room-photos', { 'is-pair': room.photos.length > 1 }]}>
+                    {room.photos.map((id) => (
+                      <img src={photos[id].src} srcset={srcset(photos[id].src)} sizes="(max-width: 900px) 100vw, 45vw" alt={t.galleria.photos[id]} width={photos[id].w} height={photos[id].h} loading="lazy" />
+                    ))}
                   </div>
                 )}
                 <div class="room-copy">
@@ -227,21 +231,24 @@ const rooms = roomMeta.map((room) => ({
     gap: clamp(1.5rem, 4vw, 2.5rem);
   }
 
-  .room-image {
-    overflow: hidden;
-    aspect-ratio: 4 / 3;
-    margin-bottom: 1.1rem;
+  .room-photos {
+    display: grid;
+    gap: 0.75rem;
   }
 
-  .room-image img {
+  .room-photos.is-pair {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .room-photos img {
     width: 100%;
     height: 100%;
+    aspect-ratio: 3 / 2;
     object-fit: cover;
-    transition: transform 0.8s var(--ease-out);
   }
 
-  .room-card:hover .room-image img {
-    transform: scale(1.05);
+  .room-photos.is-pair img {
+    aspect-ratio: 1;
   }
 
   .room-card.has-photo {
@@ -250,11 +257,6 @@ const rooms = roomMeta.map((room) => ({
     grid-template-columns: 1.5fr 1fr;
     gap: clamp(1.5rem, 4vw, 3rem);
     align-items: center;
-  }
-
-  .has-photo .room-image {
-    margin-bottom: 0;
-    aspect-ratio: 3 / 2;
   }
 
   .room-card:not(.has-photo) {
