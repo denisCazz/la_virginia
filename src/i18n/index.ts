@@ -1,6 +1,7 @@
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { copy } from './copy';
 import { extra } from './extra';
+import { shop } from './shop';
 
 export const locales = ['it', 'en', 'fr'] as const;
 export type Lang = (typeof locales)[number];
@@ -42,7 +43,7 @@ export function useI18n(locale: string | undefined) {
   const lang = getLang(locale);
   return {
     lang,
-    t: { ...copy[lang], ...extra[lang] },
+    t: { ...copy[lang], ...extra[lang], shop: shop[lang] },
     href: (path = '/') => localePath(lang, path),
   };
 }

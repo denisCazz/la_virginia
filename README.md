@@ -24,7 +24,8 @@ Per le email di prenotazione imposta in `.env`:
 - `/stanze` — Camere e modulo prenotazione (`#prenota`)
 - `/cucina` — Piatti tipici
 - `/vini` — Crota e vini d’importazione
-- `/azienda-agricola` — Azienda agricola, prodotti artigianali e anteprima della bottega online (prodotti in `src/data/products.ts`)
+- `/azienda-agricola` — Azienda agricola e prodotti artigianali
+- `/bottega` — Prodotti per categoria (`src/data/shop.ts`, testi in `src/i18n/shop.ts`) con lista da inviare su WhatsApp, senza pagamento online
 - `/territorio` — Itinerari
 - `/galleria` — Galleria fotografica con lightbox (foto e gruppi in `src/data/gallery.ts`, testi e alt in `src/i18n/copy.ts`)
 
@@ -43,4 +44,5 @@ Il modulo contatti in home (`/#contatti`) invia a `POST /api/contatto`, con le s
 - Dati strutturati schema.org (`LodgingBusiness` + `Restaurant`) in `src/layouts/BaseLayout.astro`.
 - Statistiche: imposta `PUBLIC_PLAUSIBLE_DOMAIN` e/o `PUBLIC_GA_ID` **in fase di build** (nel Dockerfile sono `ARG`). GA4 parte in Consent Mode senza cookie.
 - Recensioni: aggiungi testi reali in `src/data/reviews.ts`; la sezione compare in home e in `/stanze` solo se la lista non è vuota.
-- Immagini: ogni foto in `public/images` ha la versione `.webp` e `-800.webp` (mobile); i `.jpg` restano per le anteprime social.
+- Immagini: ogni foto in `public/images` ha la versione `.webp` e `-800.webp` (mobile); i `.jpg` restano per le anteprime social. Solo foto della Virginia, niente immagini di repertorio; le confezioni sono in `public/images/prodotti` (`<id>.webp` e `<id>-480.webp`).
+- Video della home: `public/video/casa.mp4` (orizzontale) e `casa-mobile.mp4` (verticale), senza audio, con la prima immagine in `.webp`. Generato con AI dalla foto vera della casa.

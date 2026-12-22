@@ -31,7 +31,7 @@ const restPath = cleanPath.replace(new RegExp(`^/${lang}(?=/|$)`), '') || '/';
 const {
   title = t.meta.homeTitle,
   description = t.meta.homeDesc,
-  image = '/images/hero.jpg',
+  image = '/images/esterno.jpg',
   imageAlt = title,
 } = Astro.props;
 
@@ -67,7 +67,7 @@ const jsonLd = {
       name: 'Agriturismo la Virginia',
       description: t.meta.homeDesc,
       url: base,
-      image: new URL('/images/hero.jpg', site).href,
+      image: new URL('/images/esterno.jpg', site).href,
       telephone: '+39 0175 259026',
       email: 'info@lavirginia.it',
       address,

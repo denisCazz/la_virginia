@@ -11,11 +11,11 @@ const { t, href } = useI18n(Astro.currentLocale);
 const page = t.territorio;
 ---
 
-<BaseLayout title={t.meta.territorioTitle} description={t.meta.territorioDesc} image="/images/monviso.jpg">
+<BaseLayout title={t.meta.territorioTitle} description={t.meta.territorioDesc} image="/images/monviso-lago.jpg">
   <Header />
   <main>
     <PageHero
-      image="/images/monviso.webp"
+      image="/images/monviso-lago.webp"
       imageAlt={page.imageAlt}
       brand={page.brand}
       title={page.title}
@@ -34,7 +34,7 @@ const page = t.territorio;
             page.itineraries.map((item, i) => (
               <article class={`itin-item reveal reveal-delay-${(i % 3) + 1}`}>
                 <div class="itin-image">
-                  <img src={item.image} srcset={srcset(item.image)} sizes="(max-width: 800px) 100vw, 40vw" alt={item.title} width="800" height="520" loading="lazy" />
+                  <img src={item.image} srcset={srcset(item.image)} sizes="(max-width: 800px) 100vw, 33vw" alt="" width="900" height="600" loading="lazy" />
                 </div>
                 <h3>{item.title}</h3>
                 <p class="place">{item.place}</p>
@@ -68,7 +68,7 @@ const page = t.territorio;
 
   .itin-image {
     overflow: hidden;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 3 / 2;
     margin-bottom: 1rem;
   }
 
@@ -76,11 +76,6 @@ const page = t.territorio;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.8s var(--ease-out);
-  }
-
-  .itin-item:hover .itin-image img {
-    transform: scale(1.04);
   }
 
   .itin-item h3 {

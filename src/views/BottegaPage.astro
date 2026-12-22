@@ -1,0 +1,418 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/ui/Icon.astro';
+import { productImage, shopGroups } from '../data/shop';
+import { contact, whatsappHref } from '../data/contact';
+import { useI18n } from '../i18n';
+
+const { t } = useI18n(Astro.currentLocale);
+const page = t.shop;
+---
+
+<BaseLayout title={page.metaTitle} description={page.metaDesc} image="/images/composte.jpg">
+  <Header />
+  <main>
+    <PageHero
+      image="/images/composte.webp"
+      imageAlt={page.imageAlt}
+      brand={page.brand}
+      title={page.title}
+      lead={page.lead}
+      ctaHref="#composte"
+      ctaLabel={page.cta}
+    />
+
+    <section class="section how" aria-labelledby="how-title">
+      <div class="container reveal">
+        <h2 class="section-title" id="how-title">{page.howTitle}</h2>
+        <ol>
+          {page.how.map((step) => <li>{step}</li>)}
+        </ol>
+      </div>
+    </section>
+
+    {
+      shopGroups.map((group) => (
+        <section class="section group" id={group.id} aria-labelledby={`${group.id}-title`}>
+          <div class="container">
+            <div class="group-head reveal">
+              <h2 class="section-title" id={`${group.id}-title`}>{page.groups[group.id].title}</h2>
+              <p class="section-lead">{page.groups[group.id].lead}</p>
+            </div>
+            <ul class="products" role="list">
+              {group.products.map((id) => {
+                const product = page.products[id];
+                return (
+                  <li class="product" id={id} data-product={id} data-name={product.name}>
+                    <div class="product-image">
+                      <img {...productImage(id)} sizes="(max-width: 700px) 50vw, 25vw" alt={product.name} width="480" height="640" loading="lazy" decoding="async" />
+                    </div>
+                    <h3>{product.name}</h3>
+                    <p>{product.text}</p>
+                    <div class="order" hidden>
+                      <button type="button" class="add" data-step="1" aria-label={`${page.add}: ${product.name}`}>{page.add}</button>
+                      <div class="stepper" role="group" aria-label={`${page.quantity}: ${product.name}`} hidden>
+                        <button type="button" data-step="-1" aria-label={page.remove}>−</button>
+                        <output>0</output>
+                        <button type="button" data-step="1" aria-label={page.more}>+</button>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
+      ))
+    }
+
+    <section class="section closing">
+      <div class="container reveal">
+        <p>{page.note}</p>
+        <div class="cta-row">
+          <a class="btn btn-wa" href={whatsappHref(t.cta.waShop)} target="_blank" rel="noopener" data-cta="whatsapp-shop"><Icon name="whatsapp" size={18} />{t.cta.whatsappLong}</a>
+          <a class="btn btn-solid" href={contact.phoneHref} data-cta="call-shop">{contact.phone}</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside
+    class="order-bar"
+    aria-label={page.listLabel}
+    data-order-bar
+    data-wa={whatsappHref()}
+    data-intro={page.waIntro}
+    data-outro={page.waOutro}
+    data-one={page.one}
+    data-many={page.many}
+    hidden
+  >
+    <div class="container order-inner">
+      <div class="order-copy">
+        <strong aria-live="polite" data-count></strong>
+        <span data-names></span>
+      </div>
+      <button type="button" class="clear" data-clear>{page.clear}</button>
+      <a class="btn btn-wa" href={whatsappHref()} target="_blank" rel="noopener" data-cta="whatsapp-order" data-send><Icon name="whatsapp" size={18} />{page.send}</a>
+    </div>
+  </aside>
+  <Footer welcome={false} />
+</BaseLayout>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-order-bar]');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-product]'));
+  const KEY = 'lavirginia-lista';
+
+  if (bar) {
+    const list: Record<string, number> = {};
+    // La lista resta anche cambiando pagina o lingua; se lo storage è bloccato funziona comunque.
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(KEY) ?? '{}');
+      cards.forEach((card) => {
+        const id = card.dataset.product!;
+        const qty = Math.floor(Number(saved[id]));
+        if (qty > 0) list[id] = Math.min(qty, 99);
+      });
+    } catch {}
+
+    const render = () => {
+      const lines: string[] = [];
+      let total = 0;
+      cards.forEach((card) => {
+        const qty = list[card.dataset.product!] ?? 0;
+        card.querySelector<HTMLElement>('.add')!.hidden = qty > 0;
+        card.querySelector<HTMLElement>('.stepper')!.hidden = qty === 0;
+        card.querySelector('output')!.textContent = String(qty);
+        if (qty) {
+          total += qty;
+          lines.push(`${qty} × ${card.dataset.name}`);
+        }
+      });
+      bar.hidden = total === 0;
+      document.documentElement.classList.toggle('has-order', total > 0);
+      bar.querySelector('[data-count]')!.textContent = `${total} ${total === 1 ? bar.dataset.one : bar.dataset.many}`;
+      bar.querySelector('[data-names]')!.textContent = lines.join(', ');
+      const message = [bar.dataset.intro, ...lines.map((line) => `- ${line}`), bar.dataset.outro].join('\n');
+      bar.querySelector<HTMLAnchorElement>('[data-send]')!.href = `${bar.dataset.wa}?text=${encodeURIComponent(message)}`;
+      try {
+        sessionStorage.setItem(KEY, JSON.stringify(list));
+      } catch {}
+    };
+
+    cards.forEach((card) => {
+      card.querySelector<HTMLElement>('.order')!.hidden = false;
+      card.addEventListener('click', (e) => {
+        const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-step]');
+        if (!btn) return;
+        const id = card.dataset.product!;
+        const before = list[id] ?? 0;
+        list[id] = Math.min(99, Math.max(0, before + Number(btn.dataset.step)));
+        render();
+        // Il pulsante premuto può sparire: il focus passa a quello che prende il suo posto.
+        if (before === 0) card.querySelector<HTMLElement>('.stepper [data-step="1"]')!.focus();
+        else if (list[id] === 0) card.querySelector<HTMLElement>('.add')!.focus();
+      });
+    });
+
+    bar.querySelector('[data-clear]')!.addEventListener('click', () => {
+      Object.keys(list).forEach((id) => delete list[id]);
+      render();
+    });
+
+    render();
+  }
+</script>
+
+<style>
+  .how {
+    padding-bottom: 0;
+  }
+
+  .how ol {
+    list-style: none;
+    counter-reset: step;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(1.25rem, 4vw, 2.5rem);
+    margin-top: 2rem;
+  }
+
+  .how li {
+    counter-increment: step;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(20, 32, 27, 0.2);
+  }
+
+  .how li::before {
+    content: counter(step);
+    display: block;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    line-height: 1.2;
+    color: var(--accent-ink);
+  }
+
+  .group {
+    padding-bottom: 0;
+    scroll-margin-top: 1rem;
+  }
+
+  .group-head {
+    margin-bottom: 2.25rem;
+  }
+
+  .products {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(2rem, 4vw, 2.75rem) clamp(1rem, 2.5vw, 1.75rem);
+  }
+
+  .product {
+    display: flex;
+    flex-direction: column;
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+
+  .product-image {
+    flex: none;
+    overflow: hidden;
+    aspect-ratio: 3 / 4;
+    background: var(--mist);
+    margin-bottom: 0.9rem;
+  }
+
+  .product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .product h3 {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--forest-deep);
+  }
+
+  .product p {
+    margin: 0.3rem 0 0.9rem;
+    font-size: 0.95rem;
+    color: var(--stone);
+  }
+
+  .order {
+    margin-top: auto;
+  }
+
+  .add,
+  .stepper {
+    width: 100%;
+    min-height: 2.75rem;
+    border: 1px solid var(--forest);
+    background: transparent;
+    color: var(--forest-deep);
+  }
+
+  .add {
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+
+  .add:hover {
+    background: var(--forest);
+    color: var(--cream);
+  }
+
+  .stepper {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr 2.75rem;
+    align-items: center;
+    text-align: center;
+    background: var(--forest);
+    color: var(--cream);
+  }
+
+  .stepper button {
+    height: 2.75rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 1.3rem;
+    cursor: pointer;
+  }
+
+  .stepper button:focus-visible {
+    outline-color: var(--cream);
+    outline-offset: -4px;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  .closing p {
+    max-width: 40rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(20, 32, 27, 0.2);
+    color: var(--stone);
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+
+  .btn-wa {
+    background: var(--wa);
+    color: #fff;
+  }
+
+  .btn-wa:hover {
+    background: var(--wa-hover);
+  }
+
+  /* Con una lista aperta la barra dell'ordine prende il posto di quella dei contatti. */
+  :global(html.has-order .sticky-cta),
+  :global(html.menu-open) .order-bar {
+    display: none;
+  }
+
+  :global(html.has-order body) {
+    padding-bottom: 5.5rem;
+  }
+
+  .order-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 91;
+    background: rgba(7, 26, 20, 0.97);
+    color: var(--cream);
+    padding-block: 0.75rem;
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  }
+
+  .order-inner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .order-copy {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.3;
+  }
+
+  .order-copy strong,
+  .order-copy span {
+    display: block;
+  }
+
+  .order-copy strong {
+    font-weight: 500;
+  }
+
+  .order-copy span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.85rem;
+    color: rgba(247, 243, 235, 0.8);
+  }
+
+  .clear {
+    min-height: 2.75rem;
+    padding: 0 0.5rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 0.875rem;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+  }
+
+  @media (max-width: 1000px) {
+    .products {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 700px) {
+    .products {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .how ol {
+      grid-template-columns: 1fr;
+    }
+
+    .product h3 {
+      font-size: 1.2rem;
+    }
+
+    .order-inner {
+      flex-wrap: wrap;
+      gap: 0.25rem 1rem;
+    }
+
+    .order-bar .btn {
+      width: 100%;
+    }
+
+    :global(html.has-order body) {
+      padding-bottom: 8rem;
+    }
+  }
+</style>

@@ -1,12 +1,15 @@
-export const roomMeta = [
-  { id: 'suite-romantica' as const, image: '/images/galleria-3.webp' },
-  { id: 'leonardo' as const, image: '/images/camera-leonardo.webp' },
-  { id: 'briganti' as const, image: '/images/camera-briganti.webp' },
-  { id: 'ruchin-biasina' as const, image: '/images/camera-ruchin.webp' },
-  { id: 'doppia' as const, image: '/images/galleria-5.webp' },
-  { id: 'tripla' as const, image: '/images/galleria-1.webp' },
+import type { PhotoId } from './gallery';
+
+/** `photos` solo per le camere di cui abbiamo una foto vera (alt in i18n, galleria): le altre restano schede di testo. */
+export const roomMeta: { id: RoomId; photos?: PhotoId[] }[] = [
+  { id: 'suite-romantica', photos: ['camera-baldacchino', 'suite-righe'] },
+  { id: 'leonardo' },
+  { id: 'briganti' },
+  { id: 'ruchin-biasina' },
+  { id: 'doppia', photos: ['doppia-righe'] },
+  { id: 'tripla' },
 ];
 
-export type RoomId = (typeof roomMeta)[number]['id'];
+export type RoomId = 'suite-romantica' | 'leonardo' | 'briganti' | 'ruchin-biasina' | 'doppia' | 'tripla';
 
 export const roomIds = roomMeta.map((room) => room.id);

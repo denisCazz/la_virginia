@@ -24,7 +24,7 @@ export const contact = {
  */
 export const legal = {
   /** Ragione sociale del titolare del trattamento (es. "Az. Agr. La Virginia di …"). */
-  companyName: '',
+  companyName: 'Società Agricola La Virginia S.S.',
   vat: '03585820040',
   /** Codice Identificativo Nazionale (CIN), formato IT004…. */
   cin: 'IT004180B5X6ELH64N',
