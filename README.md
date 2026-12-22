@@ -45,4 +45,4 @@ Il modulo contatti in home (`/#contatti`) invia a `POST /api/contatto`, con le s
 - Statistiche: imposta `PUBLIC_PLAUSIBLE_DOMAIN` e/o `PUBLIC_GA_ID` **in fase di build** (nel Dockerfile sono `ARG`). GA4 parte in Consent Mode senza cookie.
 - Recensioni: aggiungi testi reali in `src/data/reviews.ts`; la sezione compare in home e in `/stanze` solo se la lista non è vuota.
 - Immagini: ogni foto in `public/images` ha la versione `.webp` e `-800.webp` (mobile); i `.jpg` restano per le anteprime social. Solo foto della Virginia, niente immagini di repertorio; le confezioni sono in `public/images/prodotti` (`<id>.webp` e `<id>-480.webp`).
-- Video della home: `public/video/casa.mp4` (orizzontale) e `casa-mobile.mp4` (verticale), senza audio, con la prima immagine in `.webp`. Generato con AI dalla foto vera della casa.
+- Video della home: `public/video/casa.mp4` (orizzontale) e `casa-mobile.mp4` (verticale), senza audio, con la prima immagine in `.webp`. Ripresa dall’alto generata con AI dalla foto aerea vera della casa.
